@@ -1,0 +1,34 @@
+package ungzip
+
+import (
+	"os"
+	"testing"
+)
+
+func TestExtractFile(t *testing.T) {
+	filename := "test_file.gz"
+	targetFile := "test_file"
+
+	handle, err := os.Open(filename)
+	if err != nil {
+		t.Fatalf("could not open file %s: %s", filename, err)
+	}
+
+	err = ExtractFile(targetFile, handle)
+	if err != nil {
+		t.Errorf("error extracting file %s: %s", filename, err)
+	}
+
+	fileInfo, err := os.Stat(targetFile)
+	if err != nil {
+		t.Errorf("could not stat file %s: %s", targetFile, err)
+	}
+
+	if fileInfo.IsDir() {
+		t.Errorf("%s should not be a directory", targetFile)
+	}
+
+	if fileInfo.Size() != int64(len("hello\n")) {
+		t.Errorf("size mismatch of extracted file")
+	}
+}
