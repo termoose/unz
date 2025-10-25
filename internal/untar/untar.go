@@ -8,7 +8,11 @@ import (
 	"path/filepath"
 )
 
-func Extract(targetDirectory string, stream io.Reader) error {
+func Extract(stream io.Reader) error {
+	return nil
+}
+
+func ExtractFile(targetDirectory string, stream io.Reader) error {
 	tarReader := tar.NewReader(stream)
 
 	for {
