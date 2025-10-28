@@ -19,6 +19,7 @@ func Extract(stream io.Reader) (io.Reader, error) {
 
 func ExtractFile(targetFile string, stream io.Reader) error {
 	zxReader, err := Extract(stream)
+
 	outputFile, err := os.Create(targetFile)
 	if err != nil {
 		return fmt.Errorf("could not create output file %s: %w", targetFile, err)
