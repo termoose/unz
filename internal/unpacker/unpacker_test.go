@@ -36,3 +36,12 @@ func TestAllExtensions(t *testing.T) {
 		t.Errorf("last extension not tar it's %+v", allExt)
 	}
 }
+
+func TestIsExtension(t *testing.T) {
+	filename := "file.tar.gz.xz"
+	allExt := getAllExtensions(filename)
+
+	if !allExt.Is(ExtensionTar, ExtensionGunzip, ExtensionXZ) {
+		t.Errorf("filename extension does not match!")
+	}
+}
