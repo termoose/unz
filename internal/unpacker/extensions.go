@@ -26,6 +26,11 @@ func (e Extensions) Is(exts ...Extension) bool {
 	return true
 }
 
+func getExtensionPart(filename string) string {
+	s := strings.Split(filename, ".")
+	return strings.Join(s[1:], ".")
+}
+
 func getAllExtensions(filename string) Extensions {
 	var result Extensions
 

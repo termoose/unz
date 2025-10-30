@@ -1,6 +1,9 @@
 package unpacker
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
 func TestGunzipExtensionParser(t *testing.T) {
 	filename := "file.tar.gz"
@@ -43,5 +46,33 @@ func TestIsExtension(t *testing.T) {
 
 	if !allExt.Is(ExtensionTar, ExtensionGunzip, ExtensionXZ) {
 		t.Errorf("filename extension does not match!")
+	}
+}
+
+func TestExtensionPart(t *testing.T) {
+	filename := "file.tar.gz.xz"
+	part := getExtensionPart(filename)
+
+	if part != "tar.gz.xz" {
+		t.Errorf("part %s does not match part in %s", part, filename)
+	}
+}
+
+func TestUnpackerTarGzXz(t *testing.T) {
+	filename := "test_multiple.tar.gz.xz"
+	output := "test_multiple"
+	err := Unpack(filename, output)
+
+	if err != nil {
+		t.Fatalf("could not extract: %s", err)
+	}
+
+	fileInfo, err := os.Stat(output)
+	if err != nil {
+		t.Errorf("could not stat file %s: %s", output, err)
+	}
+
+	if !fileInfo.IsDir() {
+		t.Errorf("outpu should be a directory")
 	}
 }
