@@ -6,7 +6,6 @@ sources:
 tasks:
   - build: |
       cd unz
-      ls
       go build ./...
   - test: |
       cd unz
