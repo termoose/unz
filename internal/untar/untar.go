@@ -13,6 +13,11 @@ func Extract(stream io.Reader) error {
 }
 
 func ExtractFile(targetDirectory string, stream io.Reader) error {
+	// Ensure target directory exists
+	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
+		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
+	}
+
 	tarReader := tar.NewReader(stream)
 
 	for {
@@ -34,6 +39,11 @@ func ExtractFile(targetDirectory string, stream io.Reader) error {
 			}
 
 			continue
+		}
+
+		// Ensure parent directory exists for the file
+		if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
+			return fmt.Errorf("could not create parent directory for %s: %w", targetPath, err)
 		}
 
 		outputFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_RDWR|os.O_TRUNC, fileInfo.Mode().Perm())

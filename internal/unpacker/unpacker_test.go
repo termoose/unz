@@ -1,78 +1,153 @@
 package unpacker
 
 import (
+	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
-func TestGunzipExtensionParser(t *testing.T) {
-	filename := "file.tar.gz"
-	fileType, _ := getFileType(filename)
+func TestDetectGzipMagicNumber(t *testing.T) {
+	// Gzip magic number: 1F 8B
+	data := []byte{0x1F, 0x8B, 0x08, 0x00, 0x00}
+	reader := bytes.NewReader(data)
 
-	if fileType != ExtensionGunzip {
-		t.Errorf("expected Gunzip extension on %s", filename)
-	}
-}
-
-func TestUnknownExtensionParser(t *testing.T) {
-	filename := "file_no_extension"
-	fileType, _ := getFileType(filename)
-
-	if fileType != ExtensionUnknown {
-		t.Errorf("expected unknown extension on %s", filename)
-	}
-}
-
-func TestAllExtensions(t *testing.T) {
-	filename := "file.tar.gz.xz"
-	allExt := getAllExtensions(filename)
-
-	if allExt[0] != ExtensionTar {
-		t.Errorf("last extension not tar it's %+v", allExt)
-	}
-
-	if allExt[1] != ExtensionGunzip {
-		t.Errorf("last extension not tar it's %+v", allExt)
-	}
-
-	if allExt[2] != ExtensionXZ {
-		t.Errorf("last extension not tar it's %+v", allExt)
-	}
-}
-
-func TestIsExtension(t *testing.T) {
-	filename := "file.tar.gz.xz"
-	allExt := getAllExtensions(filename)
-
-	if !allExt.Is(ExtensionTar, ExtensionGunzip, ExtensionXZ) {
-		t.Errorf("filename extension does not match!")
-	}
-}
-
-func TestExtensionPart(t *testing.T) {
-	filename := "file.tar.gz.xz"
-	part := getExtensionPart(filename)
-
-	if part != "tar.gz.xz" {
-		t.Errorf("part %s does not match part in %s", part, filename)
-	}
-}
-
-func TestUnpackerTarGzXz(t *testing.T) {
-	filename := "test_multiple.tar.gz.xz"
-	output := "test_multiple"
-	err := Unpack(filename, output)
-
+	fileType, _, err := detectFileType(reader)
 	if err != nil {
-		t.Fatalf("could not extract: %s", err)
+		t.Fatalf("failed to detect file type: %v", err)
 	}
 
-	fileInfo, err := os.Stat(output)
+	if fileType != FileTypeGzip {
+		t.Errorf("expected FileTypeGzip, got %v", fileType)
+	}
+}
+
+func TestDetectBzip2MagicNumber(t *testing.T) {
+	// Bzip2 magic number: 42 5A 68 (BZh)
+	data := []byte{0x42, 0x5A, 0x68, 0x39, 0x00}
+	reader := bytes.NewReader(data)
+
+	fileType, _, err := detectFileType(reader)
 	if err != nil {
-		t.Errorf("could not stat file %s: %s", output, err)
+		t.Fatalf("failed to detect file type: %v", err)
+	}
+
+	if fileType != FileTypeBzip2 {
+		t.Errorf("expected FileTypeBzip2, got %v", fileType)
+	}
+}
+
+func TestDetectXZMagicNumber(t *testing.T) {
+	// XZ magic number: FD 37 7A 58 5A 00
+	data := []byte{0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00, 0x00}
+	reader := bytes.NewReader(data)
+
+	fileType, _, err := detectFileType(reader)
+	if err != nil {
+		t.Fatalf("failed to detect file type: %v", err)
+	}
+
+	if fileType != FileTypeXZ {
+		t.Errorf("expected FileTypeXZ, got %v", fileType)
+	}
+}
+
+func TestDetectCompressMagicNumber(t *testing.T) {
+	// Unix compress (.Z) magic number: 1F 9D
+	data := []byte{0x1F, 0x9D, 0x90, 0x00}
+	reader := bytes.NewReader(data)
+
+	fileType, _, err := detectFileType(reader)
+	if err != nil {
+		t.Fatalf("failed to detect file type: %v", err)
+	}
+
+	if fileType != FileTypeCompress {
+		t.Errorf("expected FileTypeCompress, got %v", fileType)
+	}
+}
+
+func TestDetectTarMagicNumber(t *testing.T) {
+	// Tar magic number: "ustar" at offset 257
+	data := make([]byte, 512)
+	copy(data[257:], []byte{0x75, 0x73, 0x74, 0x61, 0x72}) // "ustar"
+	reader := bytes.NewReader(data)
+
+	fileType, _, err := detectFileType(reader)
+	if err != nil {
+		t.Fatalf("failed to detect file type: %v", err)
+	}
+
+	if fileType != FileTypeTar {
+		t.Errorf("expected FileTypeTar, got %v", fileType)
+	}
+}
+
+func TestDetectUnknownFormat(t *testing.T) {
+	// Random data that doesn't match any known format
+	data := []byte{0x00, 0x00, 0x00, 0x00, 0x00}
+	reader := bytes.NewReader(data)
+
+	fileType, _, err := detectFileType(reader)
+	if err != nil {
+		t.Fatalf("failed to detect file type: %v", err)
+	}
+
+	if fileType != FileTypeUnknown {
+		t.Errorf("expected FileTypeUnknown, got %v", fileType)
+	}
+}
+
+func TestRecursiveDecompression(t *testing.T) {
+	// Test file with multiple compression layers: .tar.gz.xz.Z
+	inputFile := "test_archive.tar.gz.xz.Z"
+	outputDir := "test_archive_output"
+
+	// Clean up before test
+	os.RemoveAll(outputDir)
+	defer os.RemoveAll(outputDir)
+
+	// Unpack the multi-compressed archive
+	err := Unpack(inputFile, outputDir)
+	if err != nil {
+		t.Fatalf("failed to unpack multi-compressed archive: %v", err)
+	}
+
+	// Verify the output directory was created
+	fileInfo, err := os.Stat(outputDir)
+	if err != nil {
+		t.Fatalf("output directory %s was not created: %v", outputDir, err)
 	}
 
 	if !fileInfo.IsDir() {
-		t.Errorf("outpu should be a directory")
+		t.Errorf("output %s should be a directory", outputDir)
+	}
+
+	// Verify the extracted files exist with correct content
+	expectedFiles := map[string]string{
+		"test_archive/file1.txt": "This is file 1\n",
+		"test_archive/file2.txt": "This is file 2\n",
+	}
+
+	for relPath, expectedContent := range expectedFiles {
+		fullPath := filepath.Join(outputDir, relPath)
+
+		// Check file exists
+		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+			t.Errorf("expected file %s does not exist", fullPath)
+			continue
+		}
+
+		// Verify file content
+		content, err := os.ReadFile(fullPath)
+		if err != nil {
+			t.Errorf("failed to read file %s: %v", fullPath, err)
+			continue
+		}
+
+		if string(content) != expectedContent {
+			t.Errorf("file %s content mismatch.\nExpected: %q\nGot: %q",
+				fullPath, expectedContent, string(content))
+		}
 	}
 }
