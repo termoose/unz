@@ -40,7 +40,7 @@ func unpackStream(stream io.Reader, output string) error {
 		if err != nil {
 			return fmt.Errorf("failed to extract gzip: %w", err)
 		}
-		// Recursively check if the decompressed stream contains another format
+
 		return unpackStream(decompressed, output)
 
 	case FileTypeBzip2:
@@ -48,7 +48,7 @@ func unpackStream(stream io.Reader, output string) error {
 		if err != nil {
 			return fmt.Errorf("failed to extract bzip2: %w", err)
 		}
-		// Recursively check if the decompressed stream contains another format
+
 		return unpackStream(decompressed, output)
 
 	case FileTypeXZ:
@@ -56,7 +56,7 @@ func unpackStream(stream io.Reader, output string) error {
 		if err != nil {
 			return fmt.Errorf("failed to extract xz: %w", err)
 		}
-		// Recursively check if the decompressed stream contains another format
+
 		return unpackStream(decompressed, output)
 
 	case FileTypeCompress:
@@ -64,11 +64,11 @@ func unpackStream(stream io.Reader, output string) error {
 		if err != nil {
 			return fmt.Errorf("failed to extract .Z: %w", err)
 		}
-		// Recursively check if the decompressed stream contains another format
+
 		return unpackStream(decompressed, output)
 
 	case FileTypeTar:
-		// Tar is the final archive format - extract it
+		// Tar is the final archive format, we just extract it
 		return untar.ExtractFile(output, reader)
 
 	case FileTypeUnknown:
