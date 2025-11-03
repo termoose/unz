@@ -1,4 +1,8 @@
 github.com/hotei/dcompress v0.0.0-20150530022901-3c67b82327a0 h1:ukUkHwA7FFS4w/b2/0zn24F1u4EWtT1zLhqRlmj0SIY=
 github.com/hotei/dcompress v0.0.0-20150530022901-3c67b82327a0/go.mod h1:5KQsrlm/1EB8rFOjBmQ9yWHVl9SJ/yBxfG2Tfd/tv2U=
+github.com/hotei/mdr v0.0.0-20210318195946-b47f3cc2a562 h1:lMZzeuXHfLR2Vp/uGZ4vcANgAwk72LmS320IQon0hEE=
+github.com/hotei/mdr v0.0.0-20210318195946-b47f3cc2a562/go.mod h1:cCqUHmqpoYl6Mr8kkebILbmZJEPhbWdBlDd3JrKkxBU=
+github.com/jonas-p/go-shp v0.1.1 h1:LY81nN67DBCz6VNFn2kS64CjmnDo9IP8rmSkTvhO9jE=
+github.com/jonas-p/go-shp v0.1.1/go.mod h1:MRIhyxDQ6VVp0oYeD7yPGr5RSTNScUFKCDsI5DR7PtI=
 github.com/ulikunitz/xz v0.5.15 h1:9DNdB5s+SgV3bQ2ApL10xRc35ck0DuIX/isZvIk+ubY=
 github.com/ulikunitz/xz v0.5.15/go.mod h1:nbz6k7qbPmH4IRqmfOplQw/tblSgqTqBwxkY0oWt/14=

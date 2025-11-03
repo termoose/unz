@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"git.sr.ht/~birkedal/pux/internal/ungzip"
-	"git.sr.ht/~birkedal/pux/internal/untar"
+	"git.sr.ht/~birkedal/unz/internal/ungzip"
+	"git.sr.ht/~birkedal/unz/internal/untar"
 )
 
 func main() {

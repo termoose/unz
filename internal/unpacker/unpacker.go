@@ -5,11 +5,11 @@ import (
 	"io"
 	"os"
 
-	"git.sr.ht/~birkedal/pux/internal/unbzip2"
-	"git.sr.ht/~birkedal/pux/internal/uncompress"
-	"git.sr.ht/~birkedal/pux/internal/ungzip"
-	"git.sr.ht/~birkedal/pux/internal/untar"
-	"git.sr.ht/~birkedal/pux/internal/unxz"
+	"git.sr.ht/~birkedal/unz/internal/unbzip2"
+	"git.sr.ht/~birkedal/unz/internal/uncompress"
+	"git.sr.ht/~birkedal/unz/internal/ungzip"
+	"git.sr.ht/~birkedal/unz/internal/untar"
+	"git.sr.ht/~birkedal/unz/internal/unxz"
 )
 
 type Extractor interface {
