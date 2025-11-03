@@ -1,20 +1,27 @@
 package main
 
 import (
+	"fmt"
 	"os"
 
-	"git.sr.ht/~birkedal/unz/internal/ungzip"
-	"git.sr.ht/~birkedal/unz/internal/untar"
+	"git.sr.ht/~birkedal/unz/internal/unpacker"
 )
 
 func main() {
-	filename := os.Args[1]
-
-	handle, _ := os.Open(filename)
-
-	gzipReader, err := ungzip.Extract(handle)
-	if err != nil {
-		panic(err)
+	if len(os.Args) < 2 {
+		fmt.Println("Usage: unz <archive> [output_directory]")
+		os.Exit(1)
 	}
-	untar.ExtractFile(".", gzipReader)
+
+	filename := os.Args[1]
+	output := "."
+	if len(os.Args) >= 3 {
+		output = os.Args[2]
+	}
+
+	err := unpacker.Unpack(filename, output)
+	if err != nil {
+		fmt.Printf("Error unpacking: %v\n", err)
+		os.Exit(1)
+	}
 }

@@ -14,6 +14,7 @@ const (
 	FileTypeXZ
 	FileTypeCompress // Unix compress .Z
 	FileTypeTar
+	FileTypeZip
 )
 
 var (
@@ -22,6 +23,7 @@ var (
 	magicXZ       = []byte{0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00}
 	magicCompress = []byte{0x1F, 0x9D}
 	magicTar      = []byte{0x75, 0x73, 0x74, 0x61, 0x72} // "ustar" at offset 257
+	magicZip      = []byte{0x50, 0x4B, 0x03, 0x04}       // "PK\x03\x04"
 )
 
 // detectFileType reads the magic number from a stream and returns the file type.
@@ -53,6 +55,10 @@ func detectFileType(stream io.Reader) (FileType, io.Reader, error) {
 
 	if n >= len(magicCompress) && bytes.Equal(buffer[:len(magicCompress)], magicCompress) {
 		return FileTypeCompress, newReader, nil
+	}
+
+	if n >= len(magicZip) && bytes.Equal(buffer[:len(magicZip)], magicZip) {
+		return FileTypeZip, newReader, nil
 	}
 
 	// Check tar format (magic at offset 257)

@@ -12,5 +12,5 @@ func Unpack(input, output string) error {
 	}
 	defer fileHandle.Close()
 
-	return unpackStream(fileHandle, output)
+	return unpackStream(fileHandle, output, input)
 }
