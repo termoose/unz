@@ -1,0 +1,14 @@
+image: alpine/latest
+packages:
+  - go
+secrets:
+  - 64b514c2-136b-486d-8fd1-4776bd14c328
+sources:
+  - git@git.sr.ht:~birkedal/unz
+tasks:
+  - build: |
+      cd unz
+      go build ./...
+  - test: |
+      cd unz
+      go test ./...
