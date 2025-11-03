@@ -9,8 +9,10 @@ import (
 func TestExtract(t *testing.T) {
 	filename := "test_archive.tar"
 	targetDir := "test"
-	handle, err := os.Open(filename)
 
+	defer os.RemoveAll(targetDir)
+
+	handle, err := os.Open(filename)
 	if err != nil {
 		t.Errorf("could not open file: %s", filename)
 	}

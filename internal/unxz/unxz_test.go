@@ -9,6 +9,8 @@ func TestExtractFile(t *testing.T) {
 	filename := "test_file.xz"
 	targetFile := "test_file"
 
+	defer os.Remove(targetFile)
+
 	handle, err := os.Open(filename)
 	if err != nil {
 		t.Fatalf("could not open file %s: %s", filename, err)
