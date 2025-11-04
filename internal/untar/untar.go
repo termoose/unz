@@ -53,7 +53,12 @@ func ExtractFile(targetDirectory string, stream io.Reader) error {
 		defer outputFile.Close()
 
 		if _, err := io.Copy(outputFile, tarReader); err != nil {
+			outputFile.Close()
 			return fmt.Errorf("could not write to file %s: %w", targetPath, err)
+		}
+
+		if err := outputFile.Close(); err != nil {
+			return fmt.Errorf("could not close file %s: %w", targetPath, err)
 		}
 	}
 
