@@ -1,6 +1,6 @@
 # Unz!
 
-[![builds.sr.ht status](https://builds.sr.ht/~birkedal/unz/commits/main/.build.yml.svg)](https://builds.sr.ht/~birkedal/unz/commits/main/.build.yml?)
+[![builds.sr.ht status](https://builds.sr.ht/~birkedal/unz/commits/main/basic.yml.svg)](https://builds.sr.ht/~birkedal/unz/commits/main/basic.yml?)
 
 ## Unpack things!
 ```bash
