@@ -2,13 +2,20 @@ package unbzip2
 
 import (
 	"compress/bzip2"
+	"context"
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/cosnicolaou/pbzip2"
 )
 
 func Extract(stream io.Reader) (io.Reader, error) {
 	return bzip2.NewReader(stream), nil
+}
+
+func ExtractParallel(stream io.Reader) (io.Reader, error) {
+	return pbzip2.NewReader(context.Background(), stream), nil
 }
 
 func ExtractFile(targetFile string, stream io.Reader) error {

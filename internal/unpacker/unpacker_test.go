@@ -114,7 +114,7 @@ func TestRecursiveDecompression(t *testing.T) {
 	defer os.RemoveAll(outputDir)
 
 	// Unpack the multi-compressed archive
-	err := Unpack(inputFile, outputDir)
+	err := Unpack(inputFile, outputDir, false)
 	if err != nil {
 		t.Fatalf("failed to unpack multi-compressed archive: %v", err)
 	}
@@ -205,7 +205,7 @@ func TestUnpackZipGzFromHTTP(t *testing.T) {
 	outputDir := t.TempDir()
 
 	// Unpack from HTTP - should stream decompress gzip, then buffer ZIP to temp file
-	err := Unpack(server.URL, outputDir)
+	err := Unpack(server.URL, outputDir, false)
 	if err != nil {
 		t.Fatalf("failed to unpack .zip.gz from HTTP: %v", err)
 	}
@@ -276,7 +276,7 @@ func TestUnpackFromHTTP(t *testing.T) {
 	outputDir := t.TempDir()
 
 	// Unpack from HTTP
-	err := Unpack(server.URL, outputDir)
+	err := Unpack(server.URL, outputDir, false)
 	if err != nil {
 		t.Fatalf("failed to unpack from HTTP: %v", err)
 	}

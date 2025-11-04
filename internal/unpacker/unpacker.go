@@ -7,24 +7,24 @@ import (
 	"os"
 )
 
-func Unpack(input, output string) error {
+func Unpack(input, output string, parallel bool) error {
 	if isURL(input) {
-		return unpackHTTP(input, output)
+		return unpackHTTP(input, output, parallel)
 	}
-	return unpackFile(input, output)
+	return unpackFile(input, output, parallel)
 }
 
-func unpackFile(input, output string) error {
+func unpackFile(input, output string, parallel bool) error {
 	fileHandle, err := os.Open(input)
 	if err != nil {
 		return fmt.Errorf("could not open file %s: %w", input, err)
 	}
 	defer fileHandle.Close()
 
-	return unpackStream(fileHandle, output, input, true) // Files support seeking
+	return unpackStream(fileHandle, output, input, true, parallel) // Files support seeking
 }
 
-func unpackHTTP(input, output string) error {
+func unpackHTTP(input, output string, parallel bool) error {
 	resp, err := http.Get(input)
 	if err != nil {
 		return fmt.Errorf("could not fetch URL %s: %w", input, err)
@@ -35,7 +35,7 @@ func unpackHTTP(input, output string) error {
 		return fmt.Errorf("HTTP request failed with status: %s", resp.Status)
 	}
 
-	return unpackStream(resp.Body, output, input, false) // HTTP streams cannot seek
+	return unpackStream(resp.Body, output, input, false, parallel) // HTTP streams cannot seek
 }
 
 func isURL(input string) bool {

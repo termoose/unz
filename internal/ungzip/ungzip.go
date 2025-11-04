@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/klauspost/pgzip"
 )
 
 func Extract(stream io.Reader) (io.Reader, error) {
@@ -14,6 +16,15 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	}
 
 	return gzipReader, nil
+}
+
+func ExtractParallel(stream io.Reader) (io.Reader, error) {
+	pgzipReader, err := pgzip.NewReader(stream)
+	if err != nil {
+		return nil, fmt.Errorf("could not create pgzip reader: %w", err)
+	}
+
+	return pgzipReader, nil
 }
 
 func ExtractFile(targetFile string, stream io.Reader) error {
