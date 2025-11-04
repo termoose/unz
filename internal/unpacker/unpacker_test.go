@@ -2,6 +2,7 @@ package unpacker
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"io"
@@ -136,6 +137,82 @@ func TestRecursiveDecompression(t *testing.T) {
 
 	for relPath, expectedContent := range expectedFiles {
 		fullPath := filepath.Join(outputDir, relPath)
+
+		// Check file exists
+		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+			t.Errorf("expected file %s does not exist", fullPath)
+			continue
+		}
+
+		// Verify file content
+		content, err := os.ReadFile(fullPath)
+		if err != nil {
+			t.Errorf("failed to read file %s: %v", fullPath, err)
+			continue
+		}
+
+		if string(content) != expectedContent {
+			t.Errorf("file %s content mismatch.\nExpected: %q\nGot: %q",
+				fullPath, expectedContent, string(content))
+		}
+	}
+}
+
+func TestUnpackZipGzFromHTTP(t *testing.T) {
+	// Create a test .zip.gz archive in memory
+	// This tests the case where we stream decompress gzip, then buffer the ZIP
+
+	// First, create a ZIP archive in memory
+	var zipBuf bytes.Buffer
+	zipWriter := zip.NewWriter(&zipBuf)
+
+	// Add test files to the ZIP archive
+	files := map[string]string{
+		"zipfile1.txt":        "Hello from gzipped ZIP file 1\n",
+		"zipfile2.txt":        "Hello from gzipped ZIP file 2\n",
+		"nested/zipfile3.txt": "Hello from nested gzipped ZIP file 3\n",
+	}
+
+	for name, content := range files {
+		writer, err := zipWriter.Create(name)
+		if err != nil {
+			t.Fatalf("failed to create zip entry: %v", err)
+		}
+		if _, err := writer.Write([]byte(content)); err != nil {
+			t.Fatalf("failed to write zip content: %v", err)
+		}
+	}
+
+	zipWriter.Close()
+
+	// Now gzip the ZIP archive
+	var gzipBuf bytes.Buffer
+	gzWriter := gzip.NewWriter(&gzipBuf)
+	if _, err := gzWriter.Write(zipBuf.Bytes()); err != nil {
+		t.Fatalf("failed to gzip the ZIP archive: %v", err)
+	}
+	gzWriter.Close()
+
+	// Create a test HTTP server that serves the .zip.gz archive
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/gzip")
+		w.WriteHeader(http.StatusOK)
+		io.Copy(w, bytes.NewReader(gzipBuf.Bytes()))
+	}))
+	defer server.Close()
+
+	// Create output directory
+	outputDir := t.TempDir()
+
+	// Unpack from HTTP - should stream decompress gzip, then buffer ZIP to temp file
+	err := Unpack(server.URL, outputDir)
+	if err != nil {
+		t.Fatalf("failed to unpack .zip.gz from HTTP: %v", err)
+	}
+
+	// Verify extracted files
+	for name, expectedContent := range files {
+		fullPath := filepath.Join(outputDir, name)
 
 		// Check file exists
 		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
