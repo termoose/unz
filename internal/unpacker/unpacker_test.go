@@ -1,7 +1,12 @@
 package unpacker
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -131,6 +136,77 @@ func TestRecursiveDecompression(t *testing.T) {
 
 	for relPath, expectedContent := range expectedFiles {
 		fullPath := filepath.Join(outputDir, relPath)
+
+		// Check file exists
+		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+			t.Errorf("expected file %s does not exist", fullPath)
+			continue
+		}
+
+		// Verify file content
+		content, err := os.ReadFile(fullPath)
+		if err != nil {
+			t.Errorf("failed to read file %s: %v", fullPath, err)
+			continue
+		}
+
+		if string(content) != expectedContent {
+			t.Errorf("file %s content mismatch.\nExpected: %q\nGot: %q",
+				fullPath, expectedContent, string(content))
+		}
+	}
+}
+
+func TestUnpackFromHTTP(t *testing.T) {
+	// Create a test tar.gz archive in memory
+	var buf bytes.Buffer
+	gzWriter := gzip.NewWriter(&buf)
+	tarWriter := tar.NewWriter(gzWriter)
+
+	// Add test files to the archive
+	files := map[string]string{
+		"test_file1.txt":        "Hello from HTTP test file 1\n",
+		"test_file2.txt":        "Hello from HTTP test file 2\n",
+		"subdir/test_file3.txt": "Hello from HTTP test file 3\n",
+	}
+
+	for name, content := range files {
+		header := &tar.Header{
+			Name: name,
+			Mode: 0644,
+			Size: int64(len(content)),
+		}
+		if err := tarWriter.WriteHeader(header); err != nil {
+			t.Fatalf("failed to write tar header: %v", err)
+		}
+		if _, err := tarWriter.Write([]byte(content)); err != nil {
+			t.Fatalf("failed to write tar content: %v", err)
+		}
+	}
+
+	tarWriter.Close()
+	gzWriter.Close()
+
+	// Create a test HTTP server that serves the archive
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/gzip")
+		w.WriteHeader(http.StatusOK)
+		io.Copy(w, bytes.NewReader(buf.Bytes()))
+	}))
+	defer server.Close()
+
+	// Create output directory
+	outputDir := t.TempDir()
+
+	// Unpack from HTTP
+	err := Unpack(server.URL, outputDir)
+	if err != nil {
+		t.Fatalf("failed to unpack from HTTP: %v", err)
+	}
+
+	// Verify extracted files
+	for name, expectedContent := range files {
+		fullPath := filepath.Join(outputDir, name)
 
 		// Check file exists
 		if _, err := os.Stat(fullPath); os.IsNotExist(err) {

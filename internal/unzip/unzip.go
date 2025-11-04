@@ -12,6 +12,28 @@ func Extract(stream io.Reader) error {
 	return nil
 }
 
+// ExtractStream writes a ZIP stream to a temporary file, then extracts it.
+// ZIP files require seeking so cannot be streamed directly.
+func ExtractStream(targetDirectory string, stream io.Reader) error {
+	// Create temporary file in OS-appropriate temp directory
+	tempFile, err := os.CreateTemp("", "unz-*.zip")
+	if err != nil {
+		return fmt.Errorf("could not create temporary file: %w", err)
+	}
+	tempPath := tempFile.Name()
+	defer os.Remove(tempPath) // Clean up temp file when done
+
+	// Write stream to temp file
+	if _, err := io.Copy(tempFile, stream); err != nil {
+		tempFile.Close()
+		return fmt.Errorf("could not write ZIP to temporary file: %w", err)
+	}
+	tempFile.Close()
+
+	// Extract from temp file
+	return ExtractFile(targetDirectory, tempPath)
+}
+
 func ExtractFile(targetDirectory string, filename string) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
