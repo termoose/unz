@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 
+	"git.sr.ht/~birkedal/unz/internal/progress"
 	"git.sr.ht/~birkedal/unz/internal/unbzip2"
 	"git.sr.ht/~birkedal/unz/internal/uncompress"
 	"git.sr.ht/~birkedal/unz/internal/ungzip"
@@ -15,6 +16,11 @@ import (
 // unpackStream recursively detects and unpacks a stream based on magic numbers.
 // canSeek indicates if the stream supports seeking (e.g., file vs HTTP stream).
 func unpackStream(stream io.Reader, output string, inputPath string, canSeek bool) error {
+	return unpackStreamWithProgress(stream, output, inputPath, canSeek, nil)
+}
+
+// unpackStreamWithProgress is like unpackStream but with optional progress reporting.
+func unpackStreamWithProgress(stream io.Reader, output string, inputPath string, canSeek bool, reporter progress.Reporter) error {
 	fileType, reader, err := detectFileType(stream)
 	if err != nil {
 		return fmt.Errorf("failed to detect file type: %w", err)
@@ -27,7 +33,7 @@ func unpackStream(stream io.Reader, output string, inputPath string, canSeek boo
 			return fmt.Errorf("failed to extract gzip: %w", err)
 		}
 
-		return unpackStream(decompressed, output, inputPath, canSeek)
+		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
 
 	case FileTypeBzip2:
 		decompressed, err := unbzip2.Extract(reader)
@@ -35,7 +41,7 @@ func unpackStream(stream io.Reader, output string, inputPath string, canSeek boo
 			return fmt.Errorf("failed to extract bzip2: %w", err)
 		}
 
-		return unpackStream(decompressed, output, inputPath, canSeek)
+		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
 
 	case FileTypeXZ:
 		decompressed, err := unxz.Extract(reader)
@@ -43,7 +49,7 @@ func unpackStream(stream io.Reader, output string, inputPath string, canSeek boo
 			return fmt.Errorf("failed to extract xz: %w", err)
 		}
 
-		return unpackStream(decompressed, output, inputPath, canSeek)
+		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
 
 	case FileTypeCompress:
 		decompressed, err := uncompress.Extract(reader)
@@ -51,11 +57,11 @@ func unpackStream(stream io.Reader, output string, inputPath string, canSeek boo
 			return fmt.Errorf("failed to extract .Z: %w", err)
 		}
 
-		return unpackStream(decompressed, output, inputPath, canSeek)
+		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
 
 	case FileTypeTar:
 		// Tar is the final archive format, we just extract it
-		return untar.ExtractFile(output, reader)
+		return untar.ExtractFileWithProgress(output, reader, reporter)
 
 	case FileTypeZip:
 		// ZIP requires seeking, so handle differently based on stream capabilities

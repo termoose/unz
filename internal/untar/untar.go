@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+
+	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
 func Extract(stream io.Reader) error {
@@ -13,6 +15,10 @@ func Extract(stream io.Reader) error {
 }
 
 func ExtractFile(targetDirectory string, stream io.Reader) error {
+	return ExtractFileWithProgress(targetDirectory, stream, nil)
+}
+
+func ExtractFileWithProgress(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
@@ -30,8 +36,18 @@ func ExtractFile(targetDirectory string, stream io.Reader) error {
 			return fmt.Errorf("untar extract: %w", err)
 		}
 
+		// Skip PAX global headers (metadata-only entries like pax_global_header)
+		if tarHeader.Typeflag == tar.TypeXGlobalHeader {
+			continue
+		}
+
 		fileInfo := tarHeader.FileInfo()
 		targetPath := filepath.Join(targetDirectory, tarHeader.Name)
+
+		// Report current file being extracted
+		if reporter != nil {
+			reporter.SetFile(tarHeader.Name)
+		}
 
 		if fileInfo.IsDir() {
 			if err := os.MkdirAll(targetPath, 0755); err != nil {
