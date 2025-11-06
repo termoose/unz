@@ -4,14 +4,30 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 
 	"github.com/ulikunitz/xz"
 )
 
+// Extract decompresses an xz stream. It attempts to use the native xz command
+// for better performance, falling back to pure Go implementation if unavailable.
 func Extract(stream io.Reader) (io.Reader, error) {
+	// Check if native xz command is available
+	xzPath, err := exec.LookPath("xz")
+	if err == nil {
+		// Use native xz command for better performance
+		return extractWithNative(stream, xzPath)
+	}
+
+	// Fall back to pure Go implementation
+	return extractWithGo(stream)
+}
+
+// extractWithGo uses the pure Go xz implementation
+func extractWithGo(stream io.Reader) (io.Reader, error) {
 	xzReader, err := xz.NewReader(stream)
 	if err != nil {
-		return nil, fmt.Errorf("could not create zx reader: %w", err)
+		return nil, fmt.Errorf("could not create xz reader: %w", err)
 	}
 
 	return xzReader, nil
