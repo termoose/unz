@@ -1,14 +1,19 @@
 package unbzip2
 
 import (
-	"compress/bzip2"
+	"context"
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/cosnicolaou/pbzip2"
 )
 
 func Extract(stream io.Reader) (io.Reader, error) {
-	return bzip2.NewReader(stream), nil
+	// Use pbzip2 for parallel decompression which is significantly faster
+	// pbzip2.NewReader doesn't return an error, it returns an io.Reader directly
+	pbz2Reader := pbzip2.NewReader(context.Background(), stream)
+	return pbz2Reader, nil
 }
 
 func ExtractFile(targetFile string, stream io.Reader) error {
