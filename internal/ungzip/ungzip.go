@@ -1,16 +1,17 @@
 package ungzip
 
 import (
+	"compress/gzip"
 	"fmt"
 	"io"
 	"os"
-
-	"github.com/klauspost/pgzip"
 )
 
 func Extract(stream io.Reader) (io.Reader, error) {
-	// Use pgzip for parallel decompression which is significantly faster
-	gzipReader, err := pgzip.NewReader(stream)
+	// Use standard gzip for decompression
+	// Note: We tried pgzip (parallel gzip) but it had issues with certain streams
+	// (e.g., small files, HTTP streams) returning premature EOF errors
+	gzipReader, err := gzip.NewReader(stream)
 	if err != nil {
 		return nil, fmt.Errorf("could not create gzip reader: %w", err)
 	}
