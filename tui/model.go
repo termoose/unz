@@ -103,10 +103,7 @@ func (m Model) View() string {
 	// Progress bar
 	var percent float64
 	if m.total > 0 {
-		percent = float64(m.current) / float64(m.total)
-		if percent > 1.0 {
-			percent = 1.0
-		}
+		percent = min(float64(m.current)/float64(m.total), 1.0)
 	}
 
 	b.WriteString("   " + m.progress.ViewAs(percent) + "\n")
@@ -119,10 +116,8 @@ func (m Model) View() string {
 			percent*100,
 		))
 	} else if m.current > 0 {
-		b.WriteString(fmt.Sprintf("   %s processed\n", formatBytes(m.current)))
+		b.WriteString(fmt.Sprintf("   %s processed", formatBytes(m.current)))
 	}
-
-	b.WriteString("\n   Press Ctrl+C to cancel\n")
 
 	return b.String()
 }

@@ -61,6 +61,11 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 
 	case FileTypeTar:
 		// Tar is the final archive format, we just extract it
+		// Only update operation to "Extracting" for local files (canSeek=true)
+		// For HTTP streams (canSeek=false), keep "Downloading & Extracting"
+		if reporter != nil && canSeek {
+			reporter.SetOperation("Extracting")
+		}
 		return untar.ExtractFileWithProgress(output, reader, reporter)
 
 	case FileTypeZip:

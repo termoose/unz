@@ -72,7 +72,7 @@ func unpackHTTP(input, output string) error {
 
 func unpackHTTPWithProgress(input, output string, reporter progress.Reporter) error {
 	if reporter != nil {
-		reporter.SetOperation("Downloading")
+		reporter.SetOperation("Downloading & Extracting")
 		reporter.SetFile(input)
 	}
 
@@ -95,13 +95,6 @@ func unpackHTTPWithProgress(input, output string, reporter progress.Reporter) er
 	var reader io.Reader = resp.Body
 	if reporter != nil {
 		reader = progress.NewReader(resp.Body, reporter)
-	}
-
-	// Switch to extraction phase
-	if reporter != nil {
-		reporter.SetOperation("Extracting")
-		reporter.SetTotal(0) // Reset total since we don't know extraction size
-		reporter.SetCurrent(0)
 	}
 
 	return unpackStreamWithProgress(reader, output, input, false, reporter) // HTTP streams cannot seek
