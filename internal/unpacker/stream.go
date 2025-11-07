@@ -3,6 +3,9 @@ package unpacker
 import (
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
+	"strings"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
 	"git.sr.ht/~birkedal/unz/internal/un7zip"
@@ -86,9 +89,54 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 		return un7zip.ExtractFile(output, inputPath, reporter)
 
 	case FileTypeUnknown:
-		return fmt.Errorf("unknown file format")
+		// If we reach here with an unknown format, it might be a plain compressed file
+		// (e.g., .gz, .bz2, .xz without a tar archive inside)
+		// Write the decompressed data to a file
+		return extractPlainFile(output, reader, inputPath)
 
 	default:
 		return fmt.Errorf("unsupported file type: %d", fileType)
 	}
+}
+
+// extractPlainFile writes decompressed data to a file
+// This handles standalone compressed files like .gz, .bz2, .xz without tar
+func extractPlainFile(targetDirectory string, reader io.Reader, inputPath string) error {
+	// Determine output filename by removing compression extension
+	outputFilename := determineOutputFilename(inputPath)
+
+	outputPath := filepath.Join(targetDirectory, outputFilename)
+
+	// Create output file
+	outFile, err := os.Create(outputPath)
+	if err != nil {
+		return fmt.Errorf("could not create output file %s: %w", outputPath, err)
+	}
+	defer outFile.Close()
+
+	// Copy decompressed data to file
+	_, err = io.Copy(outFile, reader)
+	if err != nil {
+		return fmt.Errorf("could not write decompressed data: %w", err)
+	}
+
+	return nil
+}
+
+// determineOutputFilename removes compression/archive extensions to get the output filename
+func determineOutputFilename(inputPath string) string {
+	// Extract base filename from path (handles both file paths and URLs)
+	name := filepath.Base(inputPath)
+
+	// Try to remove known extensions by checking all registered formats
+	for _, extensions := range fileTypeExtensions {
+		for _, ext := range extensions {
+			if strings.HasSuffix(name, ext) {
+				return strings.TrimSuffix(name, ext)
+			}
+		}
+	}
+
+	// If no known extension, just append ".decompressed"
+	return name + ".decompressed"
 }

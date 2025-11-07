@@ -1,6 +1,7 @@
 package unxz
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -13,23 +14,16 @@ func extractWithNative(stream io.Reader, xzPath string) (io.Reader, error) {
 	cmd.Stdin = stream
 	cmd.Stderr = os.Stderr // Show any error messages
 
-	stdout, err := cmd.StdoutPipe()
+	// Use Output() to read all data at once and wait for command completion
+	// This avoids pipe issues when the stream is re-read for file type detection
+	output, err := cmd.Output()
 	if err != nil {
-		// If we can't create the pipe, fall back to Go implementation
+		// If command fails, fall back to Go implementation
 		return extractWithGo(stream)
 	}
 
-	if err := cmd.Start(); err != nil {
-		// If we can't start the command, fall back to Go implementation
-		return extractWithGo(stream)
-	}
-
-	// Return a reader that wraps the command's stdout
-	// The reader will wait for the command to complete when EOF is reached
-	return &xzCommandReader{
-		stdout: stdout,
-		cmd:    cmd,
-	}, nil
+	// Return a bytes reader with the decompressed data
+	return bytes.NewReader(output), nil
 }
 
 // xzCommandReader wraps the output of the xz command and ensures proper cleanup
@@ -50,4 +44,19 @@ func (r *xzCommandReader) Read(p []byte) (n int, err error) {
 	}
 
 	return n, err
+}
+
+func (r *xzCommandReader) Close() error {
+	// Close stdout first
+	if err := r.stdout.Close(); err != nil {
+		return err
+	}
+
+	// Wait for command to finish (or kill it if still running)
+	if r.cmd.Process != nil {
+		// Try to wait, but don't block forever
+		r.cmd.Wait()
+	}
+
+	return nil
 }

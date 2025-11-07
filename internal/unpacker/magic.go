@@ -18,6 +18,33 @@ const (
 	FileType7z
 )
 
+// fileTypeExtensions maps FileType to their common file extensions
+var fileTypeExtensions = map[FileType][]string{
+	FileTypeGzip:     {".gz", ".gzip"},
+	FileTypeBzip2:    {".bz2", ".bzip2"},
+	FileTypeXZ:       {".xz"},
+	FileTypeCompress: {".Z"},
+	FileTypeTar:      {".tar"},
+	FileTypeZip:      {".zip"},
+	FileType7z:       {".7z"},
+}
+
+// GetExtension returns the primary extension for a FileType
+func (ft FileType) GetExtension() string {
+	if exts, ok := fileTypeExtensions[ft]; ok && len(exts) > 0 {
+		return exts[0]
+	}
+	return ""
+}
+
+// GetAllExtensions returns all extensions for a FileType
+func (ft FileType) GetAllExtensions() []string {
+	if exts, ok := fileTypeExtensions[ft]; ok {
+		return exts
+	}
+	return nil
+}
+
 var (
 	magicGzip     = []byte{0x1F, 0x8B}
 	magicBzip2    = []byte{0x42, 0x5A, 0x68} // "BZh"
