@@ -85,12 +85,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // operationToString converts an operation enum to a display string
-func operationToString(op operation) string {
+func operationToString(op operation, current int64) string {
 	switch op {
 	case operationDownloadingAndExtracting:
-		return "Downloading & Extracting"
+		// Cycle through globe emojis based on current progress
+		globes := []string{"🌎", "🌍", "🌏"}
+		globeIndex := (current / (2 * 1024 * 1024)) % int64(len(globes)) // Change every 2MB
+		return fmt.Sprintf("%s 📦 Downloading & Extracting", globes[globeIndex])
 	case operationExtracting:
-		return "Extracting"
+		return "📦 Extracting"
 	default:
 		return ""
 	}
@@ -105,9 +108,9 @@ func (m Model) View() string {
 	var b strings.Builder
 
 	// Operation header
-	opStr := operationToString(m.operation)
+	opStr := operationToString(m.operation, m.current)
 	if opStr != "" {
-		b.WriteString(fmt.Sprintf("📦 %s\n", opStr))
+		b.WriteString(fmt.Sprintf("%s\n", opStr))
 	}
 
 	// Current file
