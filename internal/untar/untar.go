@@ -14,11 +14,11 @@ func Extract(stream io.Reader) error {
 	return nil
 }
 
-func ExtractFile(targetDirectory string, stream io.Reader) error {
-	return ExtractFileWithProgress(targetDirectory, stream, nil)
+func ExtractStream(targetDirectory string, stream io.Reader) error {
+	return ExtractStreamWithProgress(targetDirectory, stream, nil)
 }
 
-func ExtractFileWithProgress(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
+func ExtractStreamWithProgress(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)

@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
+	"git.sr.ht/~birkedal/unz/internal/un7zip"
 	"git.sr.ht/~birkedal/unz/internal/unbzip2"
 	"git.sr.ht/~birkedal/unz/internal/uncompress"
 	"git.sr.ht/~birkedal/unz/internal/ungzip"
@@ -66,7 +67,7 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 		if reporter != nil && canSeek {
 			reporter.SetExtracting()
 		}
-		return untar.ExtractFileWithProgress(output, reader, reporter)
+		return untar.ExtractStreamWithProgress(output, reader, reporter)
 
 	case FileTypeZip:
 		// ZIP requires seeking, so handle differently based on stream capabilities
@@ -75,6 +76,14 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 			return unzip.ExtractStream(output, reader)
 		}
 		return unzip.ExtractFile(output, inputPath)
+
+	case FileType7z:
+		// 7z requires seeking, so handle differently based on stream capabilities
+		if !canSeek {
+			// For non-seekable streams, write to a temp file first
+			return un7zip.ExtractStream(output, reader, reporter)
+		}
+		return un7zip.ExtractFile(output, inputPath, reporter)
 
 	case FileTypeUnknown:
 		return fmt.Errorf("unknown file format")

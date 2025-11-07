@@ -18,7 +18,7 @@ func TestExtract(t *testing.T) {
 	}
 	defer handle.Close()
 
-	err = ExtractFile(targetDir, handle)
+	err = ExtractStream(targetDir, handle)
 	if err != nil {
 		t.Errorf("error extracting tar: %s", err)
 	}

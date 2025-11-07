@@ -33,7 +33,7 @@ func extractWithGo(stream io.Reader) (io.Reader, error) {
 	return xzReader, nil
 }
 
-func ExtractFile(targetFile string, stream io.Reader) error {
+func ExtractToFile(targetFile string, stream io.Reader) error {
 	zxReader, err := Extract(stream)
 
 	outputFile, err := os.Create(targetFile)

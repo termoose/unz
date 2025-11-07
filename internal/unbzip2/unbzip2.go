@@ -16,7 +16,7 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	return pbz2Reader, nil
 }
 
-func ExtractFile(targetFile string, stream io.Reader) error {
+func ExtractToFile(targetFile string, stream io.Reader) error {
 	bzip2Reader, _ := Extract(stream)
 
 	outputFile, err := os.Create(targetFile)

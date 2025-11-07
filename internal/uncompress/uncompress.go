@@ -17,7 +17,7 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	return reader, nil
 }
 
-func ExtractFile(targetFile string, stream io.Reader) error {
+func ExtractToFile(targetFile string, stream io.Reader) error {
 	reader, err := Extract(stream)
 	if err != nil {
 		return err

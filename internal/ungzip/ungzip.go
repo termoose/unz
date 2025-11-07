@@ -19,7 +19,7 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	return gzipReader, nil
 }
 
-func ExtractFile(targetFile string, stream io.Reader) error {
+func ExtractToFile(targetFile string, stream io.Reader) error {
 	gzipReader, err := Extract(stream)
 
 	outputFile, err := os.Create(targetFile)

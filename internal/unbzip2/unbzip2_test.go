@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestExtractFile(t *testing.T) {
+func TestExtractToFile(t *testing.T) {
 	filename := "test_file.bz2"
 	targetFile := "test_file"
 
@@ -16,7 +16,7 @@ func TestExtractFile(t *testing.T) {
 		t.Fatalf("could not open file %s: %s", filename, err)
 	}
 
-	err = ExtractFile(targetFile, handle)
+	err = ExtractToFile(targetFile, handle)
 	if err != nil {
 		t.Errorf("error extracting file %s: %s", filename, err)
 	}

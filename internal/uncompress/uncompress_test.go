@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestExtractFile(t *testing.T) {
+func TestExtractToFile(t *testing.T) {
 	inputFile := "test_file.txt.Z"
 	outputFile := "test_output.txt"
 	expectedContent := "This is a test file for .Z compression format. It contains some text to compress.\n"
@@ -21,7 +21,7 @@ func TestExtractFile(t *testing.T) {
 	defer fileHandle.Close()
 
 	// Extract the file
-	err = ExtractFile(outputFile, fileHandle)
+	err = ExtractToFile(outputFile, fileHandle)
 	if err != nil {
 		t.Fatalf("failed to extract file: %v", err)
 	}
