@@ -64,7 +64,7 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 		// Only update operation to "Extracting" for local files (canSeek=true)
 		// For HTTP streams (canSeek=false), keep "Downloading & Extracting"
 		if reporter != nil && canSeek {
-			reporter.SetOperation("Extracting")
+			reporter.SetExtracting()
 		}
 		return untar.ExtractFileWithProgress(output, reader, reporter)
 

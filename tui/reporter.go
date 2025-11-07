@@ -8,7 +8,7 @@ import (
 // Reporter implements progress.Reporter and sends updates to the bubbletea program.
 type Reporter struct {
 	program   *tea.Program
-	operation string
+	operation operation
 	current   int64
 	total     int64
 	filename  string
@@ -21,9 +21,15 @@ func NewReporter(program *tea.Program) *Reporter {
 	}
 }
 
-// SetOperation sets the current operation.
-func (r *Reporter) SetOperation(operation string) {
-	r.operation = operation
+// SetDownloadingAndExtracting sets the operation to downloading and extracting simultaneously.
+func (r *Reporter) SetDownloadingAndExtracting() {
+	r.operation = operationDownloadingAndExtracting
+	r.send()
+}
+
+// SetExtracting sets the operation to extracting only.
+func (r *Reporter) SetExtracting() {
+	r.operation = operationExtracting
 	r.send()
 }
 

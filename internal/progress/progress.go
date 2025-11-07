@@ -5,8 +5,11 @@ import "io"
 // Reporter is the interface that unpacker functions use to report progress.
 // It is kept minimal and separate from any UI implementation.
 type Reporter interface {
-	// SetOperation sets the current operation (e.g., "Downloading", "Extracting")
-	SetOperation(operation string)
+	// SetDownloadingAndExtracting sets the operation to downloading and extracting simultaneously
+	SetDownloadingAndExtracting()
+
+	// SetExtracting sets the operation to extracting only
+	SetExtracting()
 
 	// SetTotal sets the total size in bytes (if known, otherwise 0)
 	SetTotal(total int64)

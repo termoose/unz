@@ -8,9 +8,17 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
+// operation represents the type of operation being performed (internal to TUI)
+type operation int
+
+const (
+	operationDownloadingAndExtracting operation = iota
+	operationExtracting
+)
+
 // ProgressUpdate is a message sent to update the progress display.
 type ProgressUpdate struct {
-	Operation string
+	Operation operation
 	Current   int64
 	Total     int64
 	Filename  string
@@ -20,7 +28,7 @@ type ProgressUpdate struct {
 // Model is the bubbletea model for displaying progress.
 type Model struct {
 	progress  progress.Model
-	operation string
+	operation operation
 	current   int64
 	total     int64
 	filename  string
@@ -76,6 +84,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// operationToString converts an operation enum to a display string
+func operationToString(op operation) string {
+	switch op {
+	case operationDownloadingAndExtracting:
+		return "Downloading & Extracting"
+	case operationExtracting:
+		return "Extracting"
+	default:
+		return ""
+	}
+}
+
 // View renders the progress display.
 func (m Model) View() string {
 	if m.done {
@@ -85,8 +105,9 @@ func (m Model) View() string {
 	var b strings.Builder
 
 	// Operation header
-	if m.operation != "" {
-		b.WriteString(fmt.Sprintf("📦 %s\n", m.operation))
+	opStr := operationToString(m.operation)
+	if opStr != "" {
+		b.WriteString(fmt.Sprintf("📦 %s\n", opStr))
 	}
 
 	// Current file

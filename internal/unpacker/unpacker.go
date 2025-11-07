@@ -35,7 +35,7 @@ func unpackFileWithProgress(input, output string, reporter progress.Reporter) er
 
 	var totalSize int64
 	if reporter != nil {
-		reporter.SetOperation("Extracting")
+		reporter.SetExtracting()
 		reporter.SetFile(input)
 
 		// Get file size for progress tracking
@@ -72,7 +72,7 @@ func unpackHTTP(input, output string) error {
 
 func unpackHTTPWithProgress(input, output string, reporter progress.Reporter) error {
 	if reporter != nil {
-		reporter.SetOperation("Downloading & Extracting")
+		reporter.SetDownloadingAndExtracting()
 		reporter.SetFile(input)
 	}
 
