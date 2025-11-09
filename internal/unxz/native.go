@@ -1,7 +1,6 @@
 package unxz
 
 import (
-	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -14,16 +13,22 @@ func extractWithNative(stream io.Reader, xzPath string) (io.Reader, error) {
 	cmd.Stdin = stream
 	cmd.Stderr = os.Stderr // Show any error messages
 
-	// Use Output() to read all data at once and wait for command completion
-	// This avoids pipe issues when the stream is re-read for file type detection
-	output, err := cmd.Output()
+	// Get stdout pipe for streaming decompression
+	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		// If command fails, fall back to Go implementation
 		return extractWithGo(stream)
 	}
 
-	// Return a bytes reader with the decompressed data
-	return bytes.NewReader(output), nil
+	// Start the command
+	if err := cmd.Start(); err != nil {
+		return extractWithGo(stream)
+	}
+
+	// Return a custom reader that properly manages the command lifecycle
+	return &xzCommandReader{
+		stdout: stdout,
+		cmd:    cmd,
+	}, nil
 }
 
 // xzCommandReader wraps the output of the xz command and ensures proper cleanup
