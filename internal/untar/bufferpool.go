@@ -12,7 +12,7 @@ type BufferPool struct {
 func NewBufferPool(bufferSize int) *BufferPool {
 	return &BufferPool{
 		pool: &sync.Pool{
-			New: func() interface{} {
+			New: func() any {
 				buf := make([]byte, bufferSize)
 				return &buf
 			},

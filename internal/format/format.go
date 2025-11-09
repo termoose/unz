@@ -76,3 +76,27 @@ type Archiver interface {
 	// RequiresSeek returns true if the format needs seekable input
 	RequiresSeek() bool
 }
+
+// formatBase implements the Format interface methods
+// It can be embedded in other types to provide common functionality
+type formatBase struct {
+	name         string
+	extensions   []string
+	magicNumbers []MagicNumber
+}
+
+func (f *formatBase) Name() string {
+	return f.name
+}
+
+func (f *formatBase) Extensions() []string {
+	return f.extensions
+}
+
+func (f *formatBase) MagicNumbers() []MagicNumber {
+	return f.magicNumbers
+}
+
+func (f *formatBase) CanProcess(magic []byte) bool {
+	return CanProcessMagic(magic, f.magicNumbers)
+}
