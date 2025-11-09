@@ -140,8 +140,8 @@ func createTestArchive(t *testing.T, filename string) bool {
 
 	// Check if 7z or 7za command is available
 	var cmd *exec.Cmd
-	if _, err := exec.LookPath("7z"); err == nil {
-		cmd = exec.Command("7z", "a", "-y", filename, "test_archive")
+	if _, err := exec.LookPath("7zz"); err == nil {
+		cmd = exec.Command("7zz", "a", "-y", filename, "test_archive")
 	} else if _, err := exec.LookPath("7za"); err == nil {
 		cmd = exec.Command("7za", "a", "-y", filename, "test_archive")
 	} else {
