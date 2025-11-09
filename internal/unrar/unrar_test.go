@@ -8,13 +8,8 @@ import (
 
 func TestExtractFile(t *testing.T) {
 	filename := "test_archive.rar"
-
-	// Skip if test file doesn't exist
-	if _, err := os.Stat(filename); os.IsNotExist(err) {
-		t.Skip("test_archive.rar not found - skipping test (create with: rar a test_archive.rar test_files/)")
-	}
-
 	targetDir := "test_output"
+
 	defer os.RemoveAll(targetDir)
 
 	err := ExtractFile(targetDir, filename, nil)
