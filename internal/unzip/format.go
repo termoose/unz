@@ -37,16 +37,12 @@ func (f *ZipFormat) CanProcess(magic []byte) bool {
 
 // ExtractFile extracts a ZIP archive from a file path
 func (f *ZipFormat) ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
-	// The current implementation doesn't support progress reporting
-	// This could be enhanced in the future
-	return ExtractFile(targetDirectory, filename)
+	return ExtractFile(targetDirectory, filename, reporter)
 }
 
 // ExtractStream extracts a ZIP archive from a stream
 func (f *ZipFormat) ExtractStream(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
-	// The current implementation doesn't support progress reporting
-	// This could be enhanced in the future
-	return ExtractStream(targetDirectory, stream)
+	return ExtractStream(targetDirectory, stream, reporter)
 }
 
 // RequiresSeek returns whether this format requires a seekable stream

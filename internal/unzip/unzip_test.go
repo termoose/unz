@@ -12,7 +12,7 @@ func TestExtract(t *testing.T) {
 
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFile(targetDir, filename)
+	err := ExtractFile(targetDir, filename, nil)
 	if err != nil {
 		t.Errorf("error extracting zip: %s", err)
 	}

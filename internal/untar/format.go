@@ -45,7 +45,7 @@ func (f *TarFormat) ExtractFile(targetDirectory string, filename string, reporte
 
 // ExtractStream extracts a tar archive from a stream
 func (f *TarFormat) ExtractStream(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
-	return ExtractStreamWithProgress(targetDirectory, stream, reporter)
+	return ExtractStream(targetDirectory, stream, reporter)
 }
 
 // RequiresSeek returns whether this format requires a seekable stream
