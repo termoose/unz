@@ -1,20 +1,16 @@
 package unpacker
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"git.sr.ht/~birkedal/unz/internal/format"
+	_ "git.sr.ht/~birkedal/unz/internal/formats" // Register all formats
 	"git.sr.ht/~birkedal/unz/internal/progress"
-	"git.sr.ht/~birkedal/unz/internal/un7zip"
-	"git.sr.ht/~birkedal/unz/internal/unbzip2"
-	"git.sr.ht/~birkedal/unz/internal/uncompress"
-	"git.sr.ht/~birkedal/unz/internal/ungzip"
-	"git.sr.ht/~birkedal/unz/internal/untar"
-	"git.sr.ht/~birkedal/unz/internal/unxz"
-	"git.sr.ht/~birkedal/unz/internal/unzip"
 )
 
 // unpackStream recursively detects and unpacks a stream based on magic numbers.
@@ -25,78 +21,54 @@ func unpackStream(stream io.Reader, output string, inputPath string, canSeek boo
 
 // unpackStreamWithProgress is like unpackStream but with optional progress reporting.
 func unpackStreamWithProgress(stream io.Reader, output string, inputPath string, canSeek bool, reporter progress.Reporter) error {
-	fileType, reader, err := detectFileType(stream)
-	if err != nil {
-		return fmt.Errorf("failed to detect file type: %w", err)
+	// Read magic bytes to detect format
+	buffer := make([]byte, 512)
+	n, err := io.ReadFull(stream, buffer)
+	if err != nil && err != io.ErrUnexpectedEOF {
+		return fmt.Errorf("failed to read magic bytes: %w", err)
 	}
 
-	switch fileType {
-	case FileTypeGzip:
-		decompressed, err := ungzip.Extract(reader)
+	// Create a new reader that includes the buffered data
+	reader := io.MultiReader(bytes.NewReader(buffer[:n]), stream)
+
+	// Get the default registry
+	registry := format.GetDefaultRegistry()
+
+	// Try to detect a decompressor first (compression formats come before archive formats)
+	if decompressor := registry.DetectDecompressor(buffer[:n]); decompressor != nil {
+		decompressed, err := decompressor.Decompress(reader)
 		if err != nil {
-			return fmt.Errorf("failed to extract gzip: %w", err)
+			return fmt.Errorf("failed to decompress %s: %w", decompressor.Name(), err)
 		}
-
+		// Recursively process the decompressed stream
 		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
+	}
 
-	case FileTypeBzip2:
-		decompressed, err := unbzip2.Extract(reader)
-		if err != nil {
-			return fmt.Errorf("failed to extract bzip2: %w", err)
-		}
-
-		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
-
-	case FileTypeXZ:
-		decompressed, err := unxz.Extract(reader)
-		if err != nil {
-			return fmt.Errorf("failed to extract xz: %w", err)
-		}
-
-		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
-
-	case FileTypeCompress:
-		decompressed, err := uncompress.Extract(reader)
-		if err != nil {
-			return fmt.Errorf("failed to extract .Z: %w", err)
-		}
-
-		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
-
-	case FileTypeTar:
-		// Tar is the final archive format, we just extract it
-		// Only update operation to "Extracting" for local files (canSeek=true)
-		// For HTTP streams (canSeek=false), keep "Downloading & Extracting"
+	// Try to detect an archiver
+	if archiver := registry.DetectArchiver(buffer[:n]); archiver != nil {
+		// Update progress to "Extracting" for local files
 		if reporter != nil && canSeek {
 			reporter.SetExtracting()
 		}
-		return untar.ExtractStreamWithProgress(output, reader, reporter)
 
-	case FileTypeZip:
-		// ZIP requires seeking, so handle differently based on stream capabilities
-		if !canSeek {
-			// For non-seekable streams, write to a temp file first
-			return unzip.ExtractStream(output, reader)
+		// Handle archives that require seeking
+		if archiver.RequiresSeek() {
+			if !canSeek {
+				// For non-seekable streams, use ExtractStream which writes to temp file
+				return archiver.ExtractStream(output, reader, reporter)
+			}
+			// For seekable streams, use ExtractFile with the original path
+			return archiver.ExtractFile(output, inputPath, reporter)
 		}
-		return unzip.ExtractFile(output, inputPath)
 
-	case FileType7z:
-		// 7z requires seeking, so handle differently based on stream capabilities
-		if !canSeek {
-			// For non-seekable streams, write to a temp file first
-			return un7zip.ExtractStream(output, reader, reporter)
-		}
-		return un7zip.ExtractFile(output, inputPath, reporter)
-
-	case FileTypeUnknown:
-		// If we reach here with an unknown format, it might be a plain compressed file
-		// (e.g., .gz, .bz2, .xz without a tar archive inside)
-		// Write the decompressed data to a file
-		return extractPlainFile(output, reader, inputPath)
-
-	default:
-		return fmt.Errorf("unsupported file type: %d", fileType)
+		// For archives that don't require seeking (tar), extract from stream
+		return archiver.ExtractStream(output, reader, reporter)
 	}
+
+	// If we reach here with an unknown format, it might be a plain compressed file
+	// (e.g., .gz, .bz2, .xz without a tar archive inside)
+	// Write the decompressed data to a file
+	return extractPlainFile(output, reader, inputPath)
 }
 
 // extractPlainFile writes decompressed data to a file
@@ -128,12 +100,14 @@ func determineOutputFilename(inputPath string) string {
 	// Extract base filename from path (handles both file paths and URLs)
 	name := filepath.Base(inputPath)
 
-	// Try to remove known extensions by checking all registered formats
-	for _, extensions := range fileTypeExtensions {
-		for _, ext := range extensions {
-			if strings.HasSuffix(name, ext) {
-				return strings.TrimSuffix(name, ext)
-			}
+	// Get all extensions from the registry
+	registry := format.GetDefaultRegistry()
+	allExtensions := registry.GetAllExtensions()
+
+	// Try to remove known extensions
+	for ext := range allExtensions {
+		if strings.HasSuffix(name, ext) {
+			return strings.TrimSuffix(name, ext)
 		}
 	}
 

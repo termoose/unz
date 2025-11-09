@@ -56,10 +56,10 @@ func unpackFileWithProgress(input, output string, reporter progress.Reporter) er
 	// Reset file to beginning after detection
 	fileHandle.Seek(0, 0)
 
-	// Only wrap with progress reader if not a plain ZIP file
+	// Only wrap with progress reader if not a plain ZIP, 7z, or RAR file
 	// (compressed archives like .tar.gz, .tar.xz don't need seeking)
 	var reader io.Reader = fileHandle
-	if reporter != nil && fileType != FileTypeZip {
+	if reporter != nil && fileType != FileTypeZip && fileType != FileType7z && fileType != FileTypeRAR {
 		reader = progress.NewReader(fileHandle, reporter)
 	}
 

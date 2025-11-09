@@ -13,9 +13,12 @@ const (
 	FileTypeBzip2
 	FileTypeXZ
 	FileTypeCompress // Unix compress .Z
+	FileTypeZstd     // Zstandard
+	FileTypeLZ4      // LZ4
 	FileTypeTar
 	FileTypeZip
 	FileType7z
+	FileTypeRAR
 )
 
 // fileTypeExtensions maps FileType to their common file extensions
@@ -24,25 +27,12 @@ var fileTypeExtensions = map[FileType][]string{
 	FileTypeBzip2:    {".bz2", ".bzip2"},
 	FileTypeXZ:       {".xz"},
 	FileTypeCompress: {".Z"},
+	FileTypeZstd:     {".zst", ".zstd"},
+	FileTypeLZ4:      {".lz4"},
 	FileTypeTar:      {".tar"},
 	FileTypeZip:      {".zip"},
 	FileType7z:       {".7z"},
-}
-
-// GetExtension returns the primary extension for a FileType
-func (ft FileType) GetExtension() string {
-	if exts, ok := fileTypeExtensions[ft]; ok && len(exts) > 0 {
-		return exts[0]
-	}
-	return ""
-}
-
-// GetAllExtensions returns all extensions for a FileType
-func (ft FileType) GetAllExtensions() []string {
-	if exts, ok := fileTypeExtensions[ft]; ok {
-		return exts
-	}
-	return nil
+	FileTypeRAR:      {".rar"},
 }
 
 var (
@@ -50,9 +40,12 @@ var (
 	magicBzip2    = []byte{0x42, 0x5A, 0x68} // "BZh"
 	magicXZ       = []byte{0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00}
 	magicCompress = []byte{0x1F, 0x9D}
+	magicZstd     = []byte{0x28, 0xB5, 0x2F, 0xFD}             // Zstandard frame
+	magicLZ4      = []byte{0x04, 0x22, 0x4D, 0x18}             // LZ4 frame
 	magicTar      = []byte{0x75, 0x73, 0x74, 0x61, 0x72}       // "ustar" at offset 257
 	magicZip      = []byte{0x50, 0x4B, 0x03, 0x04}             // "PK\x03\x04"
 	magic7z       = []byte{0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C} // 7z signature
+	magicRAR      = []byte{0x52, 0x61, 0x72, 0x21, 0x1A, 0x07} // RAR signature "Rar!\x1A\x07"
 )
 
 // detectFileType reads the magic number from a stream and returns the file type.
@@ -86,12 +79,24 @@ func detectFileType(stream io.Reader) (FileType, io.Reader, error) {
 		return FileTypeCompress, newReader, nil
 	}
 
+	if n >= len(magicZstd) && bytes.Equal(buffer[:len(magicZstd)], magicZstd) {
+		return FileTypeZstd, newReader, nil
+	}
+
+	if n >= len(magicLZ4) && bytes.Equal(buffer[:len(magicLZ4)], magicLZ4) {
+		return FileTypeLZ4, newReader, nil
+	}
+
 	if n >= len(magicZip) && bytes.Equal(buffer[:len(magicZip)], magicZip) {
 		return FileTypeZip, newReader, nil
 	}
 
 	if n >= len(magic7z) && bytes.Equal(buffer[:len(magic7z)], magic7z) {
 		return FileType7z, newReader, nil
+	}
+
+	if n >= len(magicRAR) && bytes.Equal(buffer[:len(magicRAR)], magicRAR) {
+		return FileTypeRAR, newReader, nil
 	}
 
 	// Check tar format (magic at offset 257)
