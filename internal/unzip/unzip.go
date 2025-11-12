@@ -14,9 +14,9 @@ func Extract(stream io.Reader) error {
 	return nil
 }
 
-// ExtractStream writes a ZIP stream to a temporary file, then extracts it.
+// ExtractFromReader writes a ZIP stream to a temporary file, then extracts it.
 // ZIP files require seeking so cannot be streamed directly.
-func ExtractStream(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
+func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
 	// Create temporary file in OS-appropriate temp directory
 	tempFile, err := os.CreateTemp("", "unz-*.zip")
 	if err != nil {

@@ -12,7 +12,7 @@ func TestExtractFile(t *testing.T) {
 
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFile(targetDir, filename, nil)
+	err := ExtractFromPath(targetDir, filename, nil)
 	if err != nil {
 		t.Fatalf("error extracting RAR: %s", err)
 	}
@@ -55,7 +55,7 @@ func TestExtractStream(t *testing.T) {
 	targetDir := "test_stream_output"
 	defer os.RemoveAll(targetDir)
 
-	err = ExtractStream(targetDir, bytes.NewReader(archiveData), nil)
+	err = ExtractFromReader(targetDir, bytes.NewReader(archiveData), nil)
 	if err != nil {
 		t.Fatalf("error extracting RAR from stream: %s", err)
 	}

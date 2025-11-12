@@ -14,7 +14,7 @@ func Extract(stream io.Reader) error {
 	return nil
 }
 
-func ExtractStream(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
+func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)

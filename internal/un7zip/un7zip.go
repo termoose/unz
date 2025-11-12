@@ -10,8 +10,8 @@ import (
 	"github.com/bodgit/sevenzip"
 )
 
-// ExtractFile extracts a 7z archive file using the bodgit/sevenzip library.
-func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
+// ExtractFromPath extracts a 7z archive file using the bodgit/sevenzip library.
+func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
@@ -101,9 +101,9 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 	return nil
 }
 
-// ExtractStream writes a 7z stream to a temporary file, then extracts it.
+// ExtractFromReader writes a 7z stream to a temporary file, then extracts it.
 // 7z files require seeking so cannot be streamed directly.
-func ExtractStream(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
+func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {
 	// Create temporary file in OS-appropriate temp directory
 	tempFile, err := os.CreateTemp("", "unz-*.7z")
 	if err != nil {
@@ -120,7 +120,7 @@ func ExtractStream(targetDirectory string, stream io.Reader, reporter progress.R
 	tempFile.Close()
 
 	// Extract from temp file
-	return ExtractFile(targetDirectory, tempPath, reporter)
+	return ExtractFromPath(targetDirectory, tempPath, reporter)
 }
 
 // progressWriter wraps an io.Writer and updates progress as data is written

@@ -21,7 +21,7 @@ func TestExtractFile(t *testing.T) {
 	targetDir := "test_output"
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFile(targetDir, testArchive, nil)
+	err := ExtractFromPath(targetDir, testArchive, nil)
 	if err != nil {
 		t.Fatalf("error extracting 7z: %s", err)
 	}
@@ -98,7 +98,7 @@ func TestExtractStream(t *testing.T) {
 	targetDir := "test_stream_output"
 	defer os.RemoveAll(targetDir)
 
-	err = ExtractStream(targetDir, stream, nil)
+	err = ExtractFromReader(targetDir, stream, nil)
 	if err != nil {
 		t.Fatalf("error extracting 7z from stream: %s", err)
 	}

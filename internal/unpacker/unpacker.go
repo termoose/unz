@@ -66,10 +66,6 @@ func unpackFileWithProgress(input, output string, reporter progress.Reporter) er
 	return unpackStreamWithProgress(reader, output, input, true, reporter) // Files support seeking
 }
 
-func unpackHTTP(input, output string) error {
-	return unpackHTTPWithProgress(input, output, nil)
-}
-
 func unpackHTTPWithProgress(input, output string, reporter progress.Reporter) error {
 	if reporter != nil {
 		reporter.SetDownloadingAndExtracting()

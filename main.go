@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
+	"git.sr.ht/~birkedal/unz/internal/tui"
 	"git.sr.ht/~birkedal/unz/internal/unpacker"
-	"git.sr.ht/~birkedal/unz/tui"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

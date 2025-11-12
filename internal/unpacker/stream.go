@@ -9,43 +9,36 @@ import (
 	"strings"
 
 	"git.sr.ht/~birkedal/unz/internal/format"
-	_ "git.sr.ht/~birkedal/unz/internal/formats" // Register all formats
+	_ "git.sr.ht/~birkedal/unz/internal/format" // Register all formats
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
-// unpackStream recursively detects and unpacks a stream based on magic numbers.
-// canSeek indicates if the stream supports seeking (e.g., file vs HTTP stream).
-func unpackStream(stream io.Reader, output string, inputPath string, canSeek bool) error {
-	return unpackStreamWithProgress(stream, output, inputPath, canSeek, nil)
-}
-
 // unpackStreamWithProgress is like unpackStream but with optional progress reporting.
 func unpackStreamWithProgress(stream io.Reader, output string, inputPath string, canSeek bool, reporter progress.Reporter) error {
-	// Read magic bytes to detect format
-	buffer := make([]byte, 512)
-	n, err := io.ReadFull(stream, buffer)
-	if err != nil && err != io.ErrUnexpectedEOF {
-		return fmt.Errorf("failed to read magic bytes: %w", err)
+	magicBytes, err := readMagicBytes(stream)
+	if err != nil {
+		return err
 	}
 
 	// Create a new reader that includes the buffered data
-	reader := io.MultiReader(bytes.NewReader(buffer[:n]), stream)
+	reader := io.MultiReader(bytes.NewReader(magicBytes), stream)
 
 	// Get the default registry
 	registry := format.GetDefaultRegistry()
 
 	// Try to detect a decompressor first (compression formats come before archive formats)
-	if decompressor := registry.DetectDecompressor(buffer[:n]); decompressor != nil {
+	if decompressor := registry.DetectDecompressor(magicBytes); decompressor != nil {
 		decompressed, err := decompressor.Decompress(reader)
 		if err != nil {
 			return fmt.Errorf("failed to decompress %s: %w", decompressor.Name(), err)
 		}
+
 		// Recursively process the decompressed stream
 		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
 	}
 
 	// Try to detect an archiver
-	if archiver := registry.DetectArchiver(buffer[:n]); archiver != nil {
+	if archiver := registry.DetectArchiver(magicBytes); archiver != nil {
 		// Update progress to "Extracting" for local files
 		if reporter != nil && canSeek {
 			reporter.SetExtracting()
@@ -113,4 +106,15 @@ func determineOutputFilename(inputPath string) string {
 
 	// If no known extension, just append ".decompressed"
 	return name + ".decompressed"
+}
+
+func readMagicBytes(stream io.Reader) ([]byte, error) {
+	buffer := make([]byte, 512)
+	n, err := io.ReadFull(stream, buffer)
+
+	if err != nil && err != io.ErrUnexpectedEOF {
+		return nil, fmt.Errorf("failed to read magic bytes: %w", err)
+	}
+
+	return buffer[:n], nil
 }
