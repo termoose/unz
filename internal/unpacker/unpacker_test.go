@@ -11,65 +11,71 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"git.sr.ht/~birkedal/unz/internal/formats"
 )
 
 func TestDetectGzipMagicNumber(t *testing.T) {
 	// Gzip magic number: 1F 8B
 	data := []byte{0x1F, 0x8B, 0x08, 0x00, 0x00}
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	decompressor := registry.DetectDecompressor(data)
+
+	if decompressor == nil {
+		t.Fatalf("failed to detect gzip format")
 	}
 
-	if fileType != FileTypeGzip {
-		t.Errorf("expected FileTypeGzip, got %v", fileType)
+	if decompressor.Name() != "gzip" {
+		t.Errorf("expected gzip, got %s", decompressor.Name())
 	}
 }
 
 func TestDetectBzip2MagicNumber(t *testing.T) {
 	// Bzip2 magic number: 42 5A 68 (BZh)
 	data := []byte{0x42, 0x5A, 0x68, 0x39, 0x00}
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	decompressor := registry.DetectDecompressor(data)
+
+	if decompressor == nil {
+		t.Fatalf("failed to detect bzip2 format")
 	}
 
-	if fileType != FileTypeBzip2 {
-		t.Errorf("expected FileTypeBzip2, got %v", fileType)
+	if decompressor.Name() != "bzip2" {
+		t.Errorf("expected bzip2, got %s", decompressor.Name())
 	}
 }
 
 func TestDetectXZMagicNumber(t *testing.T) {
 	// XZ magic number: FD 37 7A 58 5A 00
 	data := []byte{0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00, 0x00}
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	decompressor := registry.DetectDecompressor(data)
+
+	if decompressor == nil {
+		t.Fatalf("failed to detect xz format")
 	}
 
-	if fileType != FileTypeXZ {
-		t.Errorf("expected FileTypeXZ, got %v", fileType)
+	if decompressor.Name() != "xz" {
+		t.Errorf("expected xz, got %s", decompressor.Name())
 	}
 }
 
 func TestDetectCompressMagicNumber(t *testing.T) {
 	// Unix compress (.Z) magic number: 1F 9D
 	data := []byte{0x1F, 0x9D, 0x90, 0x00}
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	decompressor := registry.DetectDecompressor(data)
+
+	if decompressor == nil {
+		t.Fatalf("failed to detect compress format")
 	}
 
-	if fileType != FileTypeCompress {
-		t.Errorf("expected FileTypeCompress, got %v", fileType)
+	if decompressor.Name() != "compress" {
+		t.Errorf("expected compress, got %s", decompressor.Name())
 	}
 }
 
@@ -77,30 +83,33 @@ func TestDetectTarMagicNumber(t *testing.T) {
 	// Tar magic number: "ustar" at offset 257
 	data := make([]byte, 512)
 	copy(data[257:], []byte{0x75, 0x73, 0x74, 0x61, 0x72}) // "ustar"
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	archiver := registry.DetectArchiver(data)
+
+	if archiver == nil {
+		t.Fatalf("failed to detect tar format")
 	}
 
-	if fileType != FileTypeTar {
-		t.Errorf("expected FileTypeTar, got %v", fileType)
+	if archiver.Name() != "tar" {
+		t.Errorf("expected tar, got %s", archiver.Name())
 	}
 }
 
 func TestDetectUnknownFormat(t *testing.T) {
 	// Random data that doesn't match any known format
 	data := []byte{0x00, 0x00, 0x00, 0x00, 0x00}
-	reader := bytes.NewReader(data)
 
-	fileType, _, err := detectFileType(reader)
-	if err != nil {
-		t.Fatalf("failed to detect file type: %v", err)
+	registry := formats.GetDefaultRegistry()
+	decompressor := registry.DetectDecompressor(data)
+	archiver := registry.DetectArchiver(data)
+
+	if decompressor != nil {
+		t.Errorf("expected no decompressor, got %s", decompressor.Name())
 	}
 
-	if fileType != FileTypeUnknown {
-		t.Errorf("expected FileTypeUnknown, got %v", fileType)
+	if archiver != nil {
+		t.Errorf("expected no archiver, got %s", archiver.Name())
 	}
 }
 

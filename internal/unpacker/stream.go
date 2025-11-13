@@ -16,6 +16,7 @@ import (
 	_ "git.sr.ht/~birkedal/unz/internal/unbzip2"
 	_ "git.sr.ht/~birkedal/unz/internal/uncompress"
 	_ "git.sr.ht/~birkedal/unz/internal/ungzip"
+	_ "git.sr.ht/~birkedal/unz/internal/uniso"
 	_ "git.sr.ht/~birkedal/unz/internal/unlz4"
 	_ "git.sr.ht/~birkedal/unz/internal/unrar"
 	_ "git.sr.ht/~birkedal/unz/internal/untar"

@@ -7,6 +7,7 @@ require (
 	github.com/charmbracelet/bubbles v0.21.0
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/cosnicolaou/pbzip2 v1.0.6
+	github.com/kdomanski/iso9660 v0.4.0
 	github.com/klauspost/compress v1.17.11
 	github.com/nwaples/rardecode/v2 v2.2.1
 	github.com/pierrec/lz4/v4 v4.1.22

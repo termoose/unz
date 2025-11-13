@@ -45,21 +45,18 @@ func unpackFileWithProgress(input, output string, reporter progress.Reporter) er
 		}
 	}
 
-	// For files, check if it's a plain ZIP that needs seeking
+	// For files, check if the format requires seeking
 	// If so, don't wrap with progress reader to preserve seeking capability
 	// The progress will be tracked during extraction instead
-	fileType, _, err := detectFileType(fileHandle)
+	requiresSeek, err := detectRequiresSeek(fileHandle)
 	if err != nil {
 		return fmt.Errorf("failed to detect file type: %w", err)
 	}
 
-	// Reset file to beginning after detection
-	fileHandle.Seek(0, 0)
-
-	// Only wrap with progress reader if not a plain ZIP, 7z, or RAR file
+	// Only wrap with progress reader if the format doesn't require seeking
 	// (compressed archives like .tar.gz, .tar.xz don't need seeking)
 	var reader io.Reader = fileHandle
-	if reporter != nil && fileType != FileTypeZip && fileType != FileType7z && fileType != FileTypeRAR {
+	if reporter != nil && !requiresSeek {
 		reader = progress.NewReader(fileHandle, reporter)
 	}
 
