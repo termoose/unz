@@ -202,7 +202,7 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewArchiver("zip").
 			WithExtensions(".zip").
 			WithMagicBytes(0x50, 0x4B, 0x03, 0x04). // PK\x03\x04

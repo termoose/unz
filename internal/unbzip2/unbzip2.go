@@ -35,7 +35,7 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewDecompressor("bzip2").
 			WithExtensions(".bz2", ".bzip2").
 			WithMagicBytes(0x42, 0x5a, 0x68).

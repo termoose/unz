@@ -81,3 +81,7 @@ func GetDefaultRegistry() *Registry {
 	})
 	return DefaultRegistry
 }
+
+func RegisterFormat(f Format) {
+	GetDefaultRegistry().RegisterFormat(f)
+}

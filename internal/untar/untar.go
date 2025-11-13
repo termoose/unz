@@ -207,7 +207,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewArchiver("tar").
 			WithExtensions(".tar").
 			WithMagicNumber([]byte("ustar"), 257).

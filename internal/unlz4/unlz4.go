@@ -48,7 +48,7 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewDecompressor("lz4").
 			WithExtensions(".lz4").
 			WithMagicBytes(0x04, 0x22, 0x4D, 0x18).

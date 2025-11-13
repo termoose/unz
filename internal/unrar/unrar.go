@@ -215,7 +215,7 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewArchiver("rar").
 			WithExtensions(".rar").
 			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00). // RAR 5.0+

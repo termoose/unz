@@ -202,7 +202,7 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 }
 
 func init() {
-	format.GetDefaultRegistry().RegisterFormat(
+	format.RegisterFormat(
 		format.NewArchiver("7z").
 			WithExtensions(".7z").
 			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
