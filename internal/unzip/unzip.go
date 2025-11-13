@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
@@ -202,8 +202,8 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewArchiver("zip").
+	formats.RegisterFormat(
+		formats.NewArchiver("zip").
 			WithExtensions(".zip").
 			WithMagicBytes(0x50, 0x4B, 0x03, 0x04). // PK\x03\x04
 			WithMagicBytes(0x50, 0x4B, 0x05, 0x06). // Empty ZIP

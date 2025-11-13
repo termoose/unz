@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/progress"
 
 	// Import all format packages to trigger their init() self-registration
@@ -35,7 +35,7 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 	reader := io.MultiReader(bytes.NewReader(magicBytes), stream)
 
 	// Get the default registry
-	registry := format.GetDefaultRegistry()
+	registry := formats.GetDefaultRegistry()
 
 	// Try to detect a decompressor first (compression formats come before archive formats)
 	if decompressor := registry.DetectDecompressor(magicBytes); decompressor != nil {
@@ -105,7 +105,7 @@ func determineOutputFilename(inputPath string) string {
 	name := filepath.Base(inputPath)
 
 	// Get all extensions from the registry
-	registry := format.GetDefaultRegistry()
+	registry := formats.GetDefaultRegistry()
 	allExtensions := registry.GetAllExtensions()
 
 	// Try to remove known extensions

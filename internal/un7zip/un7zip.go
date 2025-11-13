@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/progress"
 	"github.com/bodgit/sevenzip"
 )
@@ -202,8 +202,8 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewArchiver("7z").
+	formats.RegisterFormat(
+		formats.NewArchiver("7z").
 			WithExtensions(".7z").
 			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
 			WithExtractFile(ExtractFromPath).

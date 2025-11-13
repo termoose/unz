@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"github.com/klauspost/compress/zstd"
 )
 
@@ -41,8 +41,8 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewDecompressor("zstd").
+	formats.RegisterFormat(
+		formats.NewDecompressor("zstd").
 			WithExtensions(".zst", ".zstd").
 			WithMagicBytes(0x28, 0xB5, 0x2F, 0xFD).
 			WithDecompressor(Extract).

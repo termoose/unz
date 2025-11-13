@@ -1,4 +1,4 @@
-package format
+package formats
 
 import (
 	"io"

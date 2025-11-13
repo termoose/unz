@@ -6,7 +6,7 @@ import (
 	"os"
 	"os/exec"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"github.com/ulikunitz/xz"
 )
 
@@ -52,8 +52,8 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewDecompressor("xz").
+	formats.RegisterFormat(
+		formats.NewDecompressor("xz").
 			WithExtensions(".xz").
 			WithMagicBytes(0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00).
 			WithDecompressor(Extract).

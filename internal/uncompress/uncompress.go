@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"github.com/hotei/dcompress"
 )
 
@@ -39,8 +39,8 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewDecompressor("compress").
+	formats.RegisterFormat(
+		formats.NewDecompressor("compress").
 			WithExtensions(".Z").
 			WithMagicBytes(0x1f, 0x9d).
 			WithDecompressor(Extract).

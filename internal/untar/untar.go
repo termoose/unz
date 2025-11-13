@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"git.sr.ht/~birkedal/unz/internal/format"
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
@@ -207,8 +207,8 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 }
 
 func init() {
-	format.RegisterFormat(
-		format.NewArchiver("tar").
+	formats.RegisterFormat(
+		formats.NewArchiver("tar").
 			WithExtensions(".tar").
 			WithMagicNumber([]byte("ustar"), 257).
 			WithExtractStream(ExtractFromReader).
