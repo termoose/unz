@@ -9,8 +9,19 @@ import (
 	"strings"
 
 	"git.sr.ht/~birkedal/unz/internal/format"
-	_ "git.sr.ht/~birkedal/unz/internal/format" // Register all formats
 	"git.sr.ht/~birkedal/unz/internal/progress"
+
+	// Import all format packages to trigger their init() self-registration
+	_ "git.sr.ht/~birkedal/unz/internal/un7zip"
+	_ "git.sr.ht/~birkedal/unz/internal/unbzip2"
+	_ "git.sr.ht/~birkedal/unz/internal/uncompress"
+	_ "git.sr.ht/~birkedal/unz/internal/ungzip"
+	_ "git.sr.ht/~birkedal/unz/internal/unlz4"
+	_ "git.sr.ht/~birkedal/unz/internal/unrar"
+	_ "git.sr.ht/~birkedal/unz/internal/untar"
+	_ "git.sr.ht/~birkedal/unz/internal/unxz"
+	_ "git.sr.ht/~birkedal/unz/internal/unzip"
+	_ "git.sr.ht/~birkedal/unz/internal/unzstd"
 )
 
 // unpackStreamWithProgress is like unpackStream but with optional progress reporting.

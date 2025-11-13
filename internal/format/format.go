@@ -75,6 +75,14 @@ type Archiver interface {
 
 	// RequiresSeek returns true if the format needs seekable input
 	RequiresSeek() bool
+
+	// ShouldCreateSubdirFile checks if extraction should create a subdirectory
+	// Returns true if the archive has multiple top-level items
+	ShouldCreateSubdirFile(filename string) (bool, error)
+
+	// ShouldCreateSubdirStream checks if extraction should create a subdirectory from a stream
+	// Returns true if the archive has multiple top-level items
+	ShouldCreateSubdirStream(stream io.Reader) (bool, error)
 }
 
 // formatBase implements the Format interface methods

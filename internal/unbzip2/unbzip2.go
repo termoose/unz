@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 
+	"git.sr.ht/~birkedal/unz/internal/format"
 	"github.com/cosnicolaou/pbzip2"
 )
 
@@ -31,4 +32,14 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
+}
+
+func init() {
+	format.GetDefaultRegistry().RegisterFormat(
+		format.NewDecompressor("bzip2").
+			WithExtensions(".bz2", ".bzip2").
+			WithMagicBytes(0x42, 0x5a, 0x68).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
 }

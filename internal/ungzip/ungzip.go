@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"git.sr.ht/~birkedal/unz/internal/format"
 )
 
 func Extract(stream io.Reader) (io.Reader, error) {
@@ -34,4 +36,14 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
+}
+
+func init() {
+	format.GetDefaultRegistry().RegisterFormat(
+		format.NewDecompressor("gzip").
+			WithExtensions(".gz", ".gzip").
+			WithMagicBytes(0x1f, 0x8b).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
 }

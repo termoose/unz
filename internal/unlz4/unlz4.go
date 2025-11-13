@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 
+	"git.sr.ht/~birkedal/unz/internal/format"
 	"github.com/pierrec/lz4/v4"
 )
 
@@ -44,4 +45,14 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
+}
+
+func init() {
+	format.GetDefaultRegistry().RegisterFormat(
+		format.NewDecompressor("lz4").
+			WithExtensions(".lz4").
+			WithMagicBytes(0x04, 0x22, 0x4D, 0x18).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
 }

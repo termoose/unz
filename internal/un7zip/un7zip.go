@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"git.sr.ht/~birkedal/unz/internal/format"
 	"git.sr.ht/~birkedal/unz/internal/progress"
 	"github.com/bodgit/sevenzip"
 )
@@ -137,4 +138,77 @@ func (pw *progressWriter) Write(p []byte) (n int, err error) {
 		pw.reporter.SetCurrent(*pw.currentProgress)
 	}
 	return n, err
+}
+
+// getTopLevelItem extracts the top-level directory or file name from a path
+func getTopLevelItem(path string) string {
+	// Clean the path
+	cleaned := filepath.Clean(path)
+
+	// Handle special cases
+	if cleaned == "." || cleaned == "/" {
+		return ""
+	}
+
+	// Remove leading slashes
+	for len(cleaned) > 0 && cleaned[0] == '/' {
+		cleaned = cleaned[1:]
+	}
+
+	if cleaned == "" {
+		return ""
+	}
+
+	// Find first separator
+	idx := 0
+	for idx < len(cleaned) && cleaned[idx] != filepath.Separator && cleaned[idx] != '/' {
+		idx++
+	}
+
+	if idx == 0 {
+		return ""
+	}
+
+	return cleaned[:idx]
+}
+
+// ShouldCreateSubdirFile checks if extraction should create a subdirectory
+// by inspecting the 7z file. Returns true if the archive has multiple
+// top-level items. Uses early-exit optimization for performance.
+func ShouldCreateSubdirFile(filename string) (bool, error) {
+	r, err := sevenzip.OpenReader(filename)
+	if err != nil {
+		return false, fmt.Errorf("could not open 7z archive: %w", err)
+	}
+	defer r.Close()
+
+	topLevelMap := make(map[string]bool)
+
+	for _, f := range r.File {
+		topLevel := getTopLevelItem(f.Name)
+		if topLevel != "" {
+			topLevelMap[topLevel] = true
+
+			// Early exit optimization: if we found more than 1 top-level item,
+			// we know we need a subdirectory
+			if len(topLevelMap) > 1 {
+				return true, nil
+			}
+		}
+	}
+
+	// If we have 0 or 1 top-level items, we don't need a subdirectory
+	return len(topLevelMap) > 1, nil
+}
+
+func init() {
+	format.GetDefaultRegistry().RegisterFormat(
+		format.NewArchiver("7z").
+			WithExtensions(".7z").
+			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
+			WithExtractFile(ExtractFromPath).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithRequiresSeek(true),
+	)
 }

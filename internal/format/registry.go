@@ -18,14 +18,15 @@ func NewRegistry() *Registry {
 	}
 }
 
-// RegisterDecompressor adds a decompressor to the registry
-func (r *Registry) RegisterDecompressor(d Decompressor) {
-	r.decompressors = append(r.decompressors, d)
-}
-
-// RegisterArchiver adds an archiver to the registry
-func (r *Registry) RegisterArchiver(a Archiver) {
-	r.archivers = append(r.archivers, a)
+// RegisterFormat adds a format to the registry. It automatically determines
+// whether it's a decompressor or archiver based on the type.
+func (r *Registry) RegisterFormat(f Format) {
+	switch v := f.(type) {
+	case Archiver:
+		r.archivers = append(r.archivers, v)
+	case Decompressor:
+		r.decompressors = append(r.decompressors, v)
+	}
 }
 
 // DetectDecompressor finds the decompressor that can handle the given magic bytes
