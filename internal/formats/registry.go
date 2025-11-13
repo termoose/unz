@@ -68,6 +68,27 @@ func (r *Registry) GetAllExtensions() map[string]Format {
 	return result
 }
 
+// GetRequiredBufferSize returns the minimum buffer size needed to detect all formats
+func (r *Registry) GetRequiredBufferSize() int {
+	maxSize := 512 // Default minimum
+
+	for _, d := range r.decompressors {
+		for _, mn := range d.MagicNumbers() {
+			required := mn.Offset + len(mn.Bytes)
+			maxSize = max(maxSize, required)
+		}
+	}
+
+	for _, a := range r.archivers {
+		for _, mn := range a.MagicNumbers() {
+			required := mn.Offset + len(mn.Bytes)
+			maxSize = max(maxSize, required)
+		}
+	}
+
+	return maxSize
+}
+
 var (
 	// DefaultRegistry is the global format registry
 	DefaultRegistry *Registry

@@ -73,7 +73,10 @@ func createTestISO(filename string) error {
 }
 
 func TestShouldCreateSubdirFile(t *testing.T) {
-	// Test with single top-level item
+	// ISOs always create subdirectories to avoid flooding the target directory
+	// This is the safest behavior since ISOs typically contain many top-level items
+
+	// Test with single top-level item - should still create subdir
 	filename := "test_single.iso"
 	if err := createTestISOSingleItem(filename); err != nil {
 		t.Fatalf("could not create test ISO: %s", err)
@@ -85,11 +88,11 @@ func TestShouldCreateSubdirFile(t *testing.T) {
 		t.Fatalf("error checking subdir: %s", err)
 	}
 
-	if shouldCreate {
-		t.Errorf("should not create subdir for single top-level item")
+	if !shouldCreate {
+		t.Errorf("ISOs should always create subdir")
 	}
 
-	// Test with multiple top-level items
+	// Test with multiple top-level items - should create subdir
 	filename2 := "test_multiple.iso"
 	if err := createTestISOMultipleItems(filename2); err != nil {
 		t.Fatalf("could not create test ISO: %s", err)
@@ -102,7 +105,7 @@ func TestShouldCreateSubdirFile(t *testing.T) {
 	}
 
 	if !shouldCreate2 {
-		t.Errorf("should create subdir for multiple top-level items")
+		t.Errorf("ISOs should always create subdir")
 	}
 }
 

@@ -53,3 +53,29 @@ func (pr *Reader) Read(p []byte) (int, error) {
 
 	return n, err
 }
+
+// Writer wraps an io.Writer and reports progress as data is written.
+type Writer struct {
+	writer          io.Writer
+	reporter        Reporter
+	currentProgress *int64
+}
+
+// NewWriter creates a new progress-reporting writer.
+func NewWriter(writer io.Writer, reporter Reporter, currentProgress *int64) *Writer {
+	return &Writer{
+		writer:          writer,
+		reporter:        reporter,
+		currentProgress: currentProgress,
+	}
+}
+
+// Write implements io.Writer and reports progress.
+func (pw *Writer) Write(p []byte) (n int, err error) {
+	n, err = pw.writer.Write(p)
+	if n > 0 {
+		*pw.currentProgress += int64(n)
+		pw.reporter.SetCurrent(*pw.currentProgress)
+	}
+	return n, err
+}

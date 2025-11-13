@@ -11,9 +11,12 @@ import (
 // Returns true if the format requires seeking (e.g., zip, 7z, rar, iso).
 // The stream is automatically seeked back to the beginning before returning.
 func detectRequiresSeek(stream io.ReadSeeker) (bool, error) {
-	// Read enough bytes to detect most formats
-	// This covers most magic bytes which are at the start of the file
-	buffer := make([]byte, 512)
+	// Get the default registry
+	registry := formats.GetDefaultRegistry()
+
+	// Read enough bytes to detect all registered formats
+	bufferSize := registry.GetRequiredBufferSize()
+	buffer := make([]byte, bufferSize)
 	n, err := io.ReadFull(stream, buffer)
 	if err != nil && err != io.ErrUnexpectedEOF {
 		return false, err
@@ -24,9 +27,6 @@ func detectRequiresSeek(stream io.ReadSeeker) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-
-	// Get the default registry
-	registry := formats.GetDefaultRegistry()
 
 	// Check if it's an archiver format (archivers can require seeking)
 	if archiver := registry.DetectArchiver(buffer[:n]); archiver != nil {

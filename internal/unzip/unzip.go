@@ -97,12 +97,8 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 		// Copy file contents with progress tracking
 		var written int64
 		if reporter != nil {
-			// Use a custom writer that updates progress
-			writer := &progressWriter{
-				writer:          outputFile,
-				reporter:        reporter,
-				currentProgress: &currentProgress,
-			}
+			// Use the common progress writer
+			writer := progress.NewWriter(outputFile, reporter, &currentProgress)
 			written, err = io.Copy(writer, srcFile)
 		} else {
 			written, err = io.Copy(outputFile, srcFile)
@@ -115,29 +111,13 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 			return fmt.Errorf("could not write to file %s: %w", targetPath, err)
 		}
 
-		// Update progress if not using progressWriter
+		// Update progress if not using progress writer
 		if reporter == nil {
 			currentProgress += written
 		}
 	}
 
 	return nil
-}
-
-// progressWriter wraps an io.Writer and updates progress as data is written
-type progressWriter struct {
-	writer          io.Writer
-	reporter        progress.Reporter
-	currentProgress *int64
-}
-
-func (pw *progressWriter) Write(p []byte) (n int, err error) {
-	n, err = pw.writer.Write(p)
-	if n > 0 {
-		*pw.currentProgress += int64(n)
-		pw.reporter.SetCurrent(*pw.currentProgress)
-	}
-	return n, err
 }
 
 // getTopLevelItem extracts the top-level directory or file name from a path

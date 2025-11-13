@@ -56,18 +56,37 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 			reporter.SetExtracting()
 		}
 
+		// Determine if we should create a subdirectory for the extracted files
+		actualOutput := output
+		if canSeek {
+			// For seekable files, check if we should create a subdirectory
+			shouldCreateSubdir, err := archiver.ShouldCreateSubdirFile(inputPath)
+			if err == nil && shouldCreateSubdir {
+				// Create subdirectory named after the archive (without extension)
+				baseName := filepath.Base(inputPath)
+				// Remove all known extensions
+				for ext := range registry.GetAllExtensions() {
+					baseName = strings.TrimSuffix(baseName, ext)
+				}
+				actualOutput = filepath.Join(output, baseName)
+			}
+		}
+		// Note: We don't check ShouldCreateSubdirStream for non-seekable streams
+		// because calling it would consume the stream. For non-seekable streams,
+		// we extract directly to the output directory.
+
 		// Handle archives that require seeking
 		if archiver.RequiresSeek() {
 			if !canSeek {
 				// For non-seekable streams, use ExtractStream which writes to temp file
-				return archiver.ExtractStream(output, reader, reporter)
+				return archiver.ExtractStream(actualOutput, reader, reporter)
 			}
 			// For seekable streams, use ExtractFile with the original path
-			return archiver.ExtractFile(output, inputPath, reporter)
+			return archiver.ExtractFile(actualOutput, inputPath, reporter)
 		}
 
 		// For archives that don't require seeking (tar), extract from stream
-		return archiver.ExtractStream(output, reader, reporter)
+		return archiver.ExtractStream(actualOutput, reader, reporter)
 	}
 
 	// If we reach here with an unknown format, it might be a plain compressed file
@@ -121,10 +140,21 @@ func determineOutputFilename(inputPath string) string {
 }
 
 func readMagicBytes(stream io.Reader) ([]byte, error) {
-	buffer := make([]byte, 512)
-	n, err := io.ReadFull(stream, buffer)
+	// Get the default registry
+	registry := formats.GetDefaultRegistry()
 
-	if err != nil && err != io.ErrUnexpectedEOF {
+	// Read up to the required buffer size to detect all registered formats
+	// We use io.ReadAtLeast to ensure we get at least 512 bytes (enough for most formats)
+	// but we'll try to read the full buffer size if available
+	bufferSize := registry.GetRequiredBufferSize()
+	buffer := make([]byte, bufferSize)
+
+	// Try to read at least 512 bytes, but accept less if that's all that's available
+	minRead := min(bufferSize, 512)
+	n, err := io.ReadAtLeast(stream, buffer, minRead)
+
+	// Accept partial reads - we'll work with whatever we get
+	if err != nil && err != io.ErrUnexpectedEOF && err != io.EOF {
 		return nil, fmt.Errorf("failed to read magic bytes: %w", err)
 	}
 

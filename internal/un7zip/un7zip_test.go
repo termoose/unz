@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"git.sr.ht/~birkedal/unz/internal/progress"
 	"github.com/bodgit/sevenzip"
 )
 
@@ -171,13 +172,9 @@ func createZipAsTest(t *testing.T, filename string) bool {
 func TestProgressWriter(t *testing.T) {
 	// Test the progress writer directly
 	var buf bytes.Buffer
-	var progress int64
+	var currentProgress int64
 
-	writer := &progressWriter{
-		writer:          &buf,
-		reporter:        &mockReporter{current: &progress},
-		currentProgress: &progress,
-	}
+	writer := progress.NewWriter(&buf, &mockReporter{current: &currentProgress}, &currentProgress)
 
 	data := []byte("test data")
 	n, err := writer.Write(data)
@@ -189,8 +186,8 @@ func TestProgressWriter(t *testing.T) {
 		t.Errorf("Write returned %d, want %d", n, len(data))
 	}
 
-	if progress != int64(len(data)) {
-		t.Errorf("Progress = %d, want %d", progress, len(data))
+	if currentProgress != int64(len(data)) {
+		t.Errorf("Progress = %d, want %d", currentProgress, len(data))
 	}
 
 	if buf.String() != string(data) {
