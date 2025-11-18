@@ -22,10 +22,6 @@ func UnpackWithProgress(input, output string, reporter progress.Reporter) error 
 	return unpackFileWithProgress(input, output, reporter)
 }
 
-func unpackFile(input, output string) error {
-	return unpackFileWithProgress(input, output, nil)
-}
-
 func unpackFileWithProgress(input, output string, reporter progress.Reporter) error {
 	fileHandle, err := os.Open(input)
 	if err != nil {
