@@ -5,10 +5,10 @@
 ## Unpack things!
 ```bash
 # Simple and easy
-unz archive.tar.gz2
+unz archive.tar.bz2
 
 # Because why not
-unz weird_archive.tar.gz.Z.gzip2
+unz weird_archive.tar.gz.Z.bz2
 
 # No `wget` followed by tar arguments and no .tar.gz artifact laying around
 unz https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.0.1.tar.gz
