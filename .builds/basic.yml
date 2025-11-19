@@ -9,8 +9,9 @@ sources:
 tasks:
   - build: |
       cd unz
-      CGO_ENABLED=0 go build -ldflags '-s -w' -o unz
+      CGO_ENABLED=0 go build -ldflags '-s -w'
       ldd unz # want it to be static, assert on output later
+      file unz
   - test: |
       cd unz
       go test -v ./...
