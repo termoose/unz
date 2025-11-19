@@ -9,7 +9,8 @@ sources:
 tasks:
   - build: |
       cd unz
-      go build ./...
+      go build
+      ldd unz # want it to be static, assert on output later
   - test: |
       cd unz
       go test -v ./...
