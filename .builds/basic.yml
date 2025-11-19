@@ -9,7 +9,7 @@ sources:
 tasks:
   - build: |
       cd unz
-      go build
+      CGO_ENABLED=0 go build -ldflags '-s -w' -o unz
       ldd unz # want it to be static, assert on output later
   - test: |
       cd unz
