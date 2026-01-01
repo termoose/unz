@@ -9,6 +9,16 @@ import (
 	"github.com/hotei/dcompress"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("compress").
+			WithExtensions(".Z").
+			WithMagicBytes(0x1f, 0x9d).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 func Extract(stream io.Reader) (io.Reader, error) {
 	// Unix compress .Z files, not supported the Go standard library
 	reader, err := dcompress.NewReader(stream)
@@ -36,14 +46,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("compress").
-			WithExtensions(".Z").
-			WithMagicBytes(0x1f, 0x9d).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }

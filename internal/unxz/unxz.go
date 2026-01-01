@@ -10,6 +10,16 @@ import (
 	"github.com/ulikunitz/xz"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("xz").
+			WithExtensions(".xz").
+			WithMagicBytes(0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 // Extract decompresses an xz stream. It attempts to use the native xz command
 // for better performance, falling back to pure Go implementation if unavailable.
 func Extract(stream io.Reader) (io.Reader, error) {
@@ -49,14 +59,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("xz").
-			WithExtensions(".xz").
-			WithMagicBytes(0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }

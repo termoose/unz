@@ -10,6 +10,16 @@ import (
 	"github.com/pierrec/lz4/v4"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("lz4").
+			WithExtensions(".lz4").
+			WithMagicBytes(0x04, 0x22, 0x4D, 0x18).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 // Extract decompresses an lz4 stream and returns a reader for the decompressed data
 // Buffers the entire output to avoid stream rewinding issues after file type detection
 func Extract(stream io.Reader) (io.Reader, error) {
@@ -45,14 +55,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("lz4").
-			WithExtensions(".lz4").
-			WithMagicBytes(0x04, 0x22, 0x4D, 0x18).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }

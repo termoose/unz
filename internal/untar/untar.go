@@ -11,6 +11,17 @@ import (
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewArchiver("tar").
+			WithExtensions(".tar").
+			WithMagicNumber([]byte("ustar"), 257).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
+			WithRequiresSeek(false),
+	)
+}
+
 func Extract(stream io.Reader) error {
 	return nil
 }
@@ -204,15 +215,4 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewArchiver("tar").
-			WithExtensions(".tar").
-			WithMagicNumber([]byte("ustar"), 257).
-			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
-			WithRequiresSeek(false),
-	)
 }

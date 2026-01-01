@@ -12,6 +12,20 @@ import (
 	"github.com/kdomanski/iso9660"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewArchiver("iso").
+			WithExtensions(".iso").
+			WithMagicNumber([]byte("CD001"), 0x8001). // ISO 9660 magic bytes at offset 32769
+			WithMagicNumber([]byte("CD001"), 0x8801). // ISO 9660 supplementary descriptor
+			WithMagicNumber([]byte("CD001"), 0x9001). // ISO 9660 boot record
+			WithExtractFile(ExtractFromPath).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithRequiresSeek(true),
+	)
+}
+
 // ExtractFromPath extracts an ISO 9660 archive file.
 func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
@@ -283,18 +297,4 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 	// Always create a subdirectory for ISOs to avoid flooding the target directory
 	// This is the safest default behavior for ISO extraction
 	return true, nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewArchiver("iso").
-			WithExtensions(".iso").
-			WithMagicNumber([]byte("CD001"), 0x8001). // ISO 9660 magic bytes at offset 32769
-			WithMagicNumber([]byte("CD001"), 0x8801). // ISO 9660 supplementary descriptor
-			WithMagicNumber([]byte("CD001"), 0x9001). // ISO 9660 boot record
-			WithExtractFile(ExtractFromPath).
-			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithRequiresSeek(true),
-	)
 }

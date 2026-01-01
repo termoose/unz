@@ -11,6 +11,19 @@ import (
 	"github.com/nwaples/rardecode/v2"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewArchiver("rar").
+			WithExtensions(".rar").
+			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00). // RAR 5.0+
+			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00).       // RAR 1.5-4.x
+			WithExtractFile(ExtractFromPath).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithRequiresSeek(true),
+	)
+}
+
 // ExtractFromPath extracts a RAR archive file
 func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
@@ -193,17 +206,4 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 
 	// If we have 0 or 1 top-level items, we don't need a subdirectory
 	return len(topLevelMap) > 1, nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewArchiver("rar").
-			WithExtensions(".rar").
-			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00). // RAR 5.0+
-			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00).       // RAR 1.5-4.x
-			WithExtractFile(ExtractFromPath).
-			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithRequiresSeek(true),
-	)
 }

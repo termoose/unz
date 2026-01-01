@@ -9,6 +9,16 @@ import (
 	"git.sr.ht/~birkedal/unz/internal/formats"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("gzip").
+			WithExtensions(".gz", ".gzip").
+			WithMagicBytes(0x1f, 0x8b).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 func Extract(stream io.Reader) (io.Reader, error) {
 	// Use standard gzip for decompression
 	// Note: We tried pgzip (parallel gzip) but it had issues with certain streams
@@ -36,14 +46,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("gzip").
-			WithExtensions(".gz", ".gzip").
-			WithMagicBytes(0x1f, 0x8b).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }

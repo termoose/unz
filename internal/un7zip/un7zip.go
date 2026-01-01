@@ -11,6 +11,18 @@ import (
 	"github.com/bodgit/sevenzip"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewArchiver("7z").
+			WithExtensions(".7z").
+			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
+			WithExtractFile(ExtractFromPath).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithRequiresSeek(true),
+	)
+}
+
 // ExtractFromPath extracts a 7z archive file using the bodgit/sevenzip library.
 func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
@@ -179,16 +191,4 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 
 	// If we have 0 or 1 top-level items, we don't need a subdirectory
 	return len(topLevelMap) > 1, nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewArchiver("7z").
-			WithExtensions(".7z").
-			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
-			WithExtractFile(ExtractFromPath).
-			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithRequiresSeek(true),
-	)
 }

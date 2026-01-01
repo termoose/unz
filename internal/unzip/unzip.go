@@ -11,6 +11,19 @@ import (
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewArchiver("zip").
+			WithExtensions(".zip").
+			WithMagicBytes(0x50, 0x4B, 0x03, 0x04). // PK\x03\x04
+			WithMagicBytes(0x50, 0x4B, 0x05, 0x06). // Empty ZIP
+			WithExtractFile(ExtractFile).
+			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithRequiresSeek(true),
+	)
+}
+
 func Extract(stream io.Reader) error {
 	return nil
 }
@@ -180,17 +193,4 @@ func ShouldCreateSubdirFile(filename string) (bool, error) {
 
 	// If we have 0 or 1 top-level items, we don't need a subdirectory
 	return len(topLevelMap) > 1, nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewArchiver("zip").
-			WithExtensions(".zip").
-			WithMagicBytes(0x50, 0x4B, 0x03, 0x04). // PK\x03\x04
-			WithMagicBytes(0x50, 0x4B, 0x05, 0x06). // Empty ZIP
-			WithExtractFile(ExtractFile).
-			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithRequiresSeek(true),
-	)
 }

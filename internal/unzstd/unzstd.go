@@ -9,6 +9,16 @@ import (
 	"github.com/klauspost/compress/zstd"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("zstd").
+			WithExtensions(".zst", ".zstd").
+			WithMagicBytes(0x28, 0xB5, 0x2F, 0xFD).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 // Extract decompresses a zstd stream and returns a reader for the decompressed data
 func Extract(stream io.Reader) (io.Reader, error) {
 	decoder, err := zstd.NewReader(stream)
@@ -38,14 +48,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("zstd").
-			WithExtensions(".zst", ".zstd").
-			WithMagicBytes(0x28, 0xB5, 0x2F, 0xFD).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }

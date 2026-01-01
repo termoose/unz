@@ -10,6 +10,16 @@ import (
 	"github.com/cosnicolaou/pbzip2"
 )
 
+func init() {
+	formats.RegisterFormat(
+		formats.NewDecompressor("bzip2").
+			WithExtensions(".bz2", ".bzip2").
+			WithMagicBytes(0x42, 0x5a, 0x68).
+			WithDecompressor(Extract).
+			WithDecompressToFile(ExtractToFile),
+	)
+}
+
 func Extract(stream io.Reader) (io.Reader, error) {
 	// Use pbzip2 for parallel decompression which is significantly faster
 	// pbzip2.NewReader doesn't return an error, it returns an io.Reader directly
@@ -32,14 +42,4 @@ func ExtractToFile(targetFile string, stream io.Reader) error {
 	}
 
 	return nil
-}
-
-func init() {
-	formats.RegisterFormat(
-		formats.NewDecompressor("bzip2").
-			WithExtensions(".bz2", ".bzip2").
-			WithMagicBytes(0x42, 0x5a, 0x68).
-			WithDecompressor(Extract).
-			WithDecompressToFile(ExtractToFile),
-	)
 }
