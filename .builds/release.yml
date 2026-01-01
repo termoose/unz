@@ -1,0 +1,111 @@
+image: alpine/edge
+packages:
+  - go
+  - hut
+  - git
+oauth: git.sr.ht/REPOSITORIES:RW
+sources:
+  - https://git.sr.ht/~birkedal/unz
+  - https://git.sr.ht/~birkedal/homebrew-unz
+environment:
+  REPO: unz
+  TAP_REPO: homebrew-unz
+tasks:
+  - build: |
+      # Only run for tags
+      if ! echo "$GIT_REF" | grep -q '^refs/tags/'; then
+        complete-build
+      fi
+
+      VERSION="${GIT_REF#refs/tags/}"
+      echo "Building release $VERSION"
+
+      cd unz
+
+      # Build for all platforms with version info
+      LDFLAGS="-s -w -X main.version=${VERSION#v}"
+
+      CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_darwin_arm64"
+      CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_darwin_amd64"
+      CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_linux_amd64"
+      CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_linux_arm64"
+
+      # Create tarballs
+      for bin in unz_${VERSION}_*; do
+        tar czf "${bin}.tar.gz" "$bin"
+        rm "$bin"
+      done
+
+      # Generate checksums file
+      sha256sum unz_${VERSION}_*.tar.gz > checksums.txt
+      cat checksums.txt
+
+  - upload: |
+      VERSION="${GIT_REF#refs/tags/}"
+      cd unz
+
+      echo "Uploading artifacts for $VERSION"
+      hut git artifact upload -r "$REPO" --rev "$VERSION" unz_${VERSION}_*.tar.gz checksums.txt
+
+  - update-formula: |
+      VERSION="${GIT_REF#refs/tags/}"
+      VERSION_NUM="${VERSION#v}"
+
+      cd unz
+
+      # Extract checksums
+      SHA_DARWIN_ARM64=$(grep "darwin_arm64" checksums.txt | cut -d' ' -f1)
+      SHA_DARWIN_AMD64=$(grep "darwin_amd64" checksums.txt | cut -d' ' -f1)
+      SHA_LINUX_AMD64=$(grep "linux_amd64" checksums.txt | cut -d' ' -f1)
+      SHA_LINUX_ARM64=$(grep "linux_arm64" checksums.txt | cut -d' ' -f1)
+
+      cd ../homebrew-unz
+
+      # Generate the formula
+      cat > Formula/unz.rb << EOF
+      class Unz < Formula
+        desc "Universal archive extractor"
+        homepage "https://git.sr.ht/~birkedal/unz"
+        version "${VERSION_NUM}"
+        license "MIT"
+
+        on_macos do
+          if Hardware::CPU.arm?
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_darwin_arm64.tar.gz"
+            sha256 "${SHA_DARWIN_ARM64}"
+          else
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_darwin_amd64.tar.gz"
+            sha256 "${SHA_DARWIN_AMD64}"
+          end
+        end
+
+        on_linux do
+          if Hardware::CPU.arm?
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_linux_arm64.tar.gz"
+            sha256 "${SHA_LINUX_ARM64}"
+          else
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_linux_amd64.tar.gz"
+            sha256 "${SHA_LINUX_AMD64}"
+          end
+        end
+
+        def install
+          bin.install "unz_${VERSION}_darwin_arm64" => "unz" if OS.mac? && Hardware::CPU.arm?
+          bin.install "unz_${VERSION}_darwin_amd64" => "unz" if OS.mac? && Hardware::CPU.intel?
+          bin.install "unz_${VERSION}_linux_arm64" => "unz" if OS.linux? && Hardware::CPU.arm?
+          bin.install "unz_${VERSION}_linux_amd64" => "unz" if OS.linux? && Hardware::CPU.intel?
+        end
+
+        test do
+          assert_match "${VERSION_NUM}", shell_output("\#{bin}/unz -version")
+        end
+      end
+      EOF
+
+      git config user.email "builds@sr.ht"
+      git config user.name "builds.sr.ht"
+      git add Formula/unz.rb
+      git commit -m "Update to ${VERSION}"
+      git push
+
+      echo "Formula updated to ${VERSION}"
