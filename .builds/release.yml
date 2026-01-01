@@ -38,16 +38,16 @@ tasks:
         rm "$bin"
       done
 
-      # Generate checksums file
-      sha256sum unz_${VERSION}_*.tar.gz > checksums.txt
-      cat checksums.txt
+      # Generate checksums file (versioned to avoid conflicts)
+      sha256sum unz_${VERSION}_*.tar.gz > "checksums_${VERSION}.txt"
+      cat "checksums_${VERSION}.txt"
 
   - upload: |
       VERSION="${GIT_REF#refs/tags/}"
       cd unz
 
       echo "Uploading artifacts for $VERSION"
-      hut git artifact upload -r "$REPO" --rev "$VERSION" unz_${VERSION}_*.tar.gz checksums.txt
+      hut git artifact upload -r "$REPO" --rev "$VERSION" unz_${VERSION}_*.tar.gz "checksums_${VERSION}.txt"
 
   - update-formula: |
       VERSION="${GIT_REF#refs/tags/}"
@@ -56,10 +56,10 @@ tasks:
       cd unz
 
       # Extract checksums
-      SHA_DARWIN_ARM64=$(grep "darwin_arm64" checksums.txt | cut -d' ' -f1)
-      SHA_DARWIN_AMD64=$(grep "darwin_amd64" checksums.txt | cut -d' ' -f1)
-      SHA_LINUX_AMD64=$(grep "linux_amd64" checksums.txt | cut -d' ' -f1)
-      SHA_LINUX_ARM64=$(grep "linux_arm64" checksums.txt | cut -d' ' -f1)
+      SHA_DARWIN_ARM64=$(grep "darwin_arm64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
+      SHA_DARWIN_AMD64=$(grep "darwin_amd64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
+      SHA_LINUX_AMD64=$(grep "linux_amd64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
+      SHA_LINUX_ARM64=$(grep "linux_arm64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
 
       cd ../homebrew-unz
 
