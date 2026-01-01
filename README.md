@@ -1,6 +1,19 @@
 # Unz!
 
-[![builds.sr.ht status](https://builds.sr.ht/~birkedal/unz/commits/main/basic.yml.svg)](https://builds.sr.ht/~birkedal/unz/commits/main/basic.yml?)
+[![builds.sr.ht status](https://builds.sr.ht/~birkedal/unz/commits/main/ci.yml.svg)](https://builds.sr.ht/~birkedal/unz/commits/main/ci.yml?)
+
+A no-fuzz unpacking tool with sane defaults. Supports multiple formats
+and protocols without having to memorize every `tar` flag or install any
+extra command line tools like `unrar`.
+
+It even detects if the archive would flood your `pwd` with the contents of the
+archive. It then instead creates a folder to contain that nasty file flood.
+
+## Install
+```bash
+brew tap birkedal/unz https://git.sr.ht/~birkedal/homebrew-unz
+brew install unz
+```
 
 ## Unpack things!
 ```bash
