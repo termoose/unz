@@ -3,7 +3,7 @@ packages:
   - go
   - hut
   - git
-oauth: git.sr.ht/REPOSITORIES:RW git.sr.ht/PROFILE:RO
+oauth: git.sr.ht/REPOSITORIES:RW git.sr.ht/PROFILE:RO git.sr.ht/OBJECTS:RW
 sources:
   - https://git.sr.ht/~birkedal/unz
   - https://git.sr.ht/~birkedal/homebrew-unz
