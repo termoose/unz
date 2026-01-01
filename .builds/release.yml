@@ -3,10 +3,12 @@ packages:
   - go
   - hut
   - git
-oauth: git.sr.ht/REPOSITORIES:RW git.sr.ht/PROFILE:RO git.sr.ht/OBJECTS:RW
+oauth: git.sr.ht/REPOSITORIES:RW git.sr.ht/PROFILE:RO
+secrets:
+  - 64b514c2-136b-486d-8fd1-4776bd14c328
 sources:
-  - https://git.sr.ht/~birkedal/unz
-  - https://git.sr.ht/~birkedal/homebrew-unz
+  - git@git.sr.ht:~birkedal/unz
+  - git@git.sr.ht:~birkedal/homebrew-unz
 environment:
   REPO: unz
   TAP_REPO: homebrew-unz
