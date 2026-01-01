@@ -9,9 +9,35 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
+const version = "0.1.0"
+
+func printHelp() {
+	fmt.Println("unz - Universal archive extractor")
+	fmt.Println()
+	fmt.Println("Usage: unz <archive> [output_directory] [options]")
+	fmt.Println()
+	fmt.Println("Arguments:")
+	fmt.Println("  <archive>           Path to the archive file to extract")
+	fmt.Println("  [output_directory]  Directory to extract files to (default: current directory)")
+	fmt.Println()
+	fmt.Println("Options:")
+	fmt.Println("  --no-progress       Disable progress bar display")
+	fmt.Println("  --help              Show this help message")
+	fmt.Println("  --version           Show version information")
+	fmt.Println()
+	fmt.Println("Examples:")
+	fmt.Println("  unz archive.zip")
+	fmt.Println("  unz archive.tar.gz /tmp/output")
+	fmt.Println("  unz archive.7z --no-progress")
+}
+
+func printVersion() {
+	fmt.Printf("unz version %s\n", version)
+}
+
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("Usage: unz <archive> [output_directory] [--no-progress]")
+		printHelp()
 		os.Exit(1)
 	}
 
@@ -22,7 +48,13 @@ func main() {
 
 	for i := 1; i < len(os.Args); i++ {
 		arg := os.Args[i]
-		if arg == "--no-progress" {
+		if arg == "--help" || arg == "-h" {
+			printHelp()
+			os.Exit(0)
+		} else if arg == "--version" || arg == "-v" {
+			printVersion()
+			os.Exit(0)
+		} else if arg == "--no-progress" {
 			showProgress = false
 		} else if filename == "" {
 			filename = arg
@@ -32,7 +64,7 @@ func main() {
 	}
 
 	if filename == "" {
-		fmt.Println("Usage: unz <archive> [output_directory] [--no-progress]")
+		printHelp()
 		os.Exit(1)
 	}
 

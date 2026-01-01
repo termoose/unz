@@ -104,6 +104,7 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 			written, err = io.Copy(outputFile, srcFile)
 		}
 
+		// We can't just defer these as they need to be closed on each loop iteration
 		srcFile.Close()
 		outputFile.Close()
 

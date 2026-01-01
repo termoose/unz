@@ -167,7 +167,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 				return fmt.Errorf("could not create hard link %s: %w", targetPath, err)
 			}
 
-		case tar.TypeReg, tar.TypeRegA:
+		case tar.TypeReg:
 			// Regular file
 			outputFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, fileInfo.Mode().Perm())
 			if err != nil {
