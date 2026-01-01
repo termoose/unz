@@ -28,24 +28,25 @@ tasks:
       fi
 
       VERSION="${GIT_REF#refs/tags/}"
+      VERSION_NUM="${VERSION#v}"
       echo "Building release $VERSION"
 
       cd unz
 
-      LDFLAGS="-s -w -X main.version=${VERSION#v}"
+      LDFLAGS="-s -w -X main.version=${VERSION_NUM}"
 
-      CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_darwin_arm64"
-      CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_darwin_amd64"
-      CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_linux_amd64"
-      CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION}_linux_arm64"
+      CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION_NUM}_darwin_arm64"
+      CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION_NUM}_darwin_amd64"
+      CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION_NUM}_linux_amd64"
+      CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$LDFLAGS" -o "unz_${VERSION_NUM}_linux_arm64"
 
-      for bin in unz_${VERSION}_*; do
+      for bin in unz_${VERSION_NUM}_*; do
         tar czf "${bin}.tar.gz" "$bin"
         rm "$bin"
       done
 
-      sha256sum unz_${VERSION}_*.tar.gz > "checksums_${VERSION}.txt"
-      cat "checksums_${VERSION}.txt"
+      sha256sum unz_${VERSION_NUM}_*.tar.gz > "checksums_${VERSION_NUM}.txt"
+      cat "checksums_${VERSION_NUM}.txt"
 
   - release-upload: |
       if ! echo "$GIT_REF" | grep -q '^refs/tags/'; then
@@ -53,10 +54,11 @@ tasks:
       fi
 
       VERSION="${GIT_REF#refs/tags/}"
+      VERSION_NUM="${VERSION#v}"
       cd unz
 
       echo "Uploading artifacts for $VERSION"
-      hut git artifact upload -r "$REPO" --rev "$VERSION" unz_${VERSION}_*.tar.gz "checksums_${VERSION}.txt"
+      hut git artifact upload -r "$REPO" --rev "$VERSION" unz_${VERSION_NUM}_*.tar.gz "checksums_${VERSION_NUM}.txt"
 
   - release-formula: |
       if ! echo "$GIT_REF" | grep -q '^refs/tags/'; then
@@ -68,10 +70,10 @@ tasks:
 
       cd unz
 
-      SHA_DARWIN_ARM64=$(grep "darwin_arm64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
-      SHA_DARWIN_AMD64=$(grep "darwin_amd64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
-      SHA_LINUX_AMD64=$(grep "linux_amd64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
-      SHA_LINUX_ARM64=$(grep "linux_arm64" "checksums_${VERSION}.txt" | cut -d' ' -f1)
+      SHA_DARWIN_ARM64=$(grep "darwin_arm64" "checksums_${VERSION_NUM}.txt" | cut -d' ' -f1)
+      SHA_DARWIN_AMD64=$(grep "darwin_amd64" "checksums_${VERSION_NUM}.txt" | cut -d' ' -f1)
+      SHA_LINUX_AMD64=$(grep "linux_amd64" "checksums_${VERSION_NUM}.txt" | cut -d' ' -f1)
+      SHA_LINUX_ARM64=$(grep "linux_arm64" "checksums_${VERSION_NUM}.txt" | cut -d' ' -f1)
 
       cd ../homebrew-unz
 
@@ -87,29 +89,29 @@ tasks:
 
         on_macos do
           if Hardware::CPU.arm?
-            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_darwin_arm64.tar.gz"
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION_NUM}_darwin_arm64.tar.gz"
             sha256 "${SHA_DARWIN_ARM64}"
           else
-            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_darwin_amd64.tar.gz"
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION_NUM}_darwin_amd64.tar.gz"
             sha256 "${SHA_DARWIN_AMD64}"
           end
         end
 
         on_linux do
           if Hardware::CPU.arm?
-            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_linux_arm64.tar.gz"
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION_NUM}_linux_arm64.tar.gz"
             sha256 "${SHA_LINUX_ARM64}"
           else
-            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION}_linux_amd64.tar.gz"
+            url "https://git.sr.ht/~birkedal/unz/refs/download/${VERSION}/unz_${VERSION_NUM}_linux_amd64.tar.gz"
             sha256 "${SHA_LINUX_AMD64}"
           end
         end
 
         def install
-          bin.install "unz_${VERSION}_darwin_arm64" => "unz" if OS.mac? && Hardware::CPU.arm?
-          bin.install "unz_${VERSION}_darwin_amd64" => "unz" if OS.mac? && Hardware::CPU.intel?
-          bin.install "unz_${VERSION}_linux_arm64" => "unz" if OS.linux? && Hardware::CPU.arm?
-          bin.install "unz_${VERSION}_linux_amd64" => "unz" if OS.linux? && Hardware::CPU.intel?
+          bin.install "unz_${VERSION_NUM}_darwin_arm64" => "unz" if OS.mac? && Hardware::CPU.arm?
+          bin.install "unz_${VERSION_NUM}_darwin_amd64" => "unz" if OS.mac? && Hardware::CPU.intel?
+          bin.install "unz_${VERSION_NUM}_linux_arm64" => "unz" if OS.linux? && Hardware::CPU.arm?
+          bin.install "unz_${VERSION_NUM}_linux_amd64" => "unz" if OS.linux? && Hardware::CPU.intel?
         end
 
         test do
