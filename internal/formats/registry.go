@@ -68,6 +68,16 @@ func (r *Registry) GetAllExtensions() map[string]Format {
 	return result
 }
 
+// Archivers returns all registered archivers
+func (r *Registry) Archivers() []Archiver {
+	return r.archivers
+}
+
+// Decompressors returns all registered decompressors
+func (r *Registry) Decompressors() []Decompressor {
+	return r.decompressors
+}
+
 // GetRequiredBufferSize returns the minimum buffer size needed to detect all formats
 func (r *Registry) GetRequiredBufferSize() int {
 	maxSize := 512 // Default minimum

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
+	"strings"
 
+	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/tui"
 	"git.sr.ht/~birkedal/unz/internal/unpacker"
 	tea "github.com/charmbracelet/bubbletea"
@@ -11,75 +14,107 @@ import (
 
 const version = "0.1.0"
 
-func printHelp() {
-	fmt.Println("unz - Universal archive extractor")
-	fmt.Println()
-	fmt.Println("Usage: unz <archive> [output_directory] [options]")
-	fmt.Println()
-	fmt.Println("Arguments:")
-	fmt.Println("  <archive>           Path to the archive file to extract")
-	fmt.Println("  [output_directory]  Directory to extract files to (default: current directory)")
-	fmt.Println()
-	fmt.Println("Options:")
-	fmt.Println("  --no-progress       Disable progress bar display")
-	fmt.Println("  --help              Show this help message")
-	fmt.Println("  --version           Show version information")
-	fmt.Println()
-	fmt.Println("Examples:")
-	fmt.Println("  unz archive.zip")
-	fmt.Println("  unz archive.tar.gz /tmp/output")
-	fmt.Println("  unz archive.7z --no-progress")
-}
-
-func printVersion() {
-	fmt.Printf("unz version %s\n", version)
-}
-
 func main() {
-	if len(os.Args) < 2 {
-		printHelp()
+	// Define flags
+	noProgress := flag.Bool("no-progress", false, "Disable progress bar display")
+	showVersion := flag.Bool("version", false, "Show version information")
+	showArchivers := flag.Bool("archivers", false, "List all registered archive formats")
+	showDecompressors := flag.Bool("uncompressors", false, "List all registered decompression formats")
+
+	// Custom usage message
+	flag.Usage = func() {
+		fmt.Println("unz - Universal archive extractor")
+		fmt.Println()
+		fmt.Println("Usage: unz [options] <archive> [output_directory]")
+		fmt.Println()
+		fmt.Println("Arguments:")
+		fmt.Println("  <archive>           Path to the archive file to extract")
+		fmt.Println("  [output_directory]  Directory to extract files to (default: current directory)")
+		fmt.Println()
+		fmt.Println("Options:")
+		flag.PrintDefaults()
+		fmt.Println()
+		fmt.Println("Examples:")
+		fmt.Println("  unz archive.zip")
+		fmt.Println("  unz archive.tar.gz /tmp/output")
+		fmt.Println("  unz archive.7z -no-progress")
+	}
+
+	flag.Parse()
+
+	// Handle version flag
+	if *showVersion {
+		fmt.Printf("unz version %s\n", version)
+		os.Exit(0)
+	}
+
+	// Handle archivers flag
+	if *showArchivers {
+		printArchivers()
+		os.Exit(0)
+	}
+
+	// Handle uncompressors flag
+	if *showDecompressors {
+		printDecompressors()
+		os.Exit(0)
+	}
+
+	// Get positional arguments
+	args := flag.Args()
+	if len(args) < 1 {
+		flag.Usage()
 		os.Exit(1)
 	}
 
-	// Parse arguments
-	filename := ""
+	filename := args[0]
 	output := "."
-	showProgress := true
-
-	for i := 1; i < len(os.Args); i++ {
-		arg := os.Args[i]
-		if arg == "--help" || arg == "-h" {
-			printHelp()
-			os.Exit(0)
-		} else if arg == "--version" || arg == "-v" {
-			printVersion()
-			os.Exit(0)
-		} else if arg == "--no-progress" {
-			showProgress = false
-		} else if filename == "" {
-			filename = arg
-		} else if output == "." {
-			output = arg
-		}
-	}
-
-	if filename == "" {
-		printHelp()
-		os.Exit(1)
+	if len(args) > 1 {
+		output = args[1]
 	}
 
 	var err error
-	if showProgress {
+	if !*noProgress {
 		// Run with TUI progress bar
 		err = runWithProgress(filename, output)
 	} else {
-		// Run without progress (original behavior)
+		// Run without progress
 		err = unpacker.Unpack(filename, output)
 	}
 
 	if err != nil {
 		fmt.Printf("Error unpacking: %v\n", err)
 		os.Exit(1)
+	}
+}
+
+func printArchivers() {
+	registry := formats.GetDefaultRegistry()
+	archivers := registry.Archivers()
+
+	fmt.Println("Registered Archive Formats:")
+	fmt.Println()
+
+	for _, a := range archivers {
+		exts := strings.Join(a.Extensions(), ", ")
+		seekInfo := ""
+		if a.RequiresSeek() {
+			seekInfo = " (requires seeking)"
+		}
+		fmt.Printf("  %-12s  extensions: %-20s%s\n", a.Name(), exts, seekInfo)
+	}
+}
+
+func printDecompressors() {
+	registry := formats.GetDefaultRegistry()
+	decompressors := registry.Decompressors()
+
+	fmt.Println("Registered Decompression Formats:")
+	fmt.Println()
+
+	for _, d := range decompressors {
+		exts := strings.Join(d.Extensions(), ", ")
+		fmt.Printf("  %-12s  extensions: %s\n", d.Name(), exts)
 	}
 }
 
