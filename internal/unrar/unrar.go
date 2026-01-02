@@ -20,6 +20,7 @@ func init() {
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
 			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(true),
 	)
 }
@@ -31,21 +32,42 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
 	}
 
-	// Open the RAR archive
+	// Open the RAR archive to calculate total uncompressed size
+	if reporter != nil {
+		rarFile, err := os.Open(filename)
+		if err != nil {
+			return fmt.Errorf("could not open RAR file: %w", err)
+		}
+		r, err := rardecode.NewReader(rarFile)
+		if err != nil {
+			rarFile.Close()
+			return fmt.Errorf("could not create RAR reader: %w", err)
+		}
+
+		var totalSize int64
+		for {
+			header, err := r.Next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				rarFile.Close()
+				return fmt.Errorf("error reading RAR archive: %w", err)
+			}
+			if !header.UnKnownSize {
+				totalSize += header.UnPackedSize
+			}
+		}
+		rarFile.Close()
+		reporter.SetTotal(totalSize)
+	}
+
+	// Open the RAR archive again for extraction
 	rarFile, err := os.Open(filename)
 	if err != nil {
 		return fmt.Errorf("could not open RAR file: %w", err)
 	}
 	defer rarFile.Close()
-
-	// Get file size for progress tracking
-	var totalSize int64
-	if reporter != nil {
-		if stat, err := rarFile.Stat(); err == nil {
-			totalSize = stat.Size()
-			reporter.SetTotal(totalSize)
-		}
-	}
 
 	// Create RAR reader
 	r, err := rardecode.NewReader(rarFile)
@@ -161,6 +183,25 @@ func getTopLevelItem(path string) string {
 	}
 
 	return cleaned[:idx]
+}
+
+// ShouldCreateSubdirStream checks if extraction should create a subdirectory
+// by writing the stream to a temp file and inspecting it.
+func ShouldCreateSubdirStream(stream io.Reader) (bool, error) {
+	tempFile, err := os.CreateTemp("", "unz-*.rar")
+	if err != nil {
+		return false, fmt.Errorf("could not create temporary file: %w", err)
+	}
+	tempPath := tempFile.Name()
+	defer os.Remove(tempPath)
+
+	if _, err := io.Copy(tempFile, stream); err != nil {
+		tempFile.Close()
+		return false, fmt.Errorf("could not write RAR to temporary file: %w", err)
+	}
+	tempFile.Close()
+
+	return ShouldCreateSubdirFile(tempPath)
 }
 
 // ShouldCreateSubdirFile checks if extraction should create a subdirectory

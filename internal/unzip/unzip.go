@@ -20,12 +20,9 @@ func init() {
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
 			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
+			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(true),
 	)
-}
-
-func Extract(stream io.Reader) error {
-	return nil
 }
 
 // ExtractFromReader writes a ZIP stream to a temporary file, then extracts it.
@@ -108,13 +105,12 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 		}
 
 		// Copy file contents with progress tracking
-		var written int64
 		if reporter != nil {
 			// Use the common progress writer
 			writer := progress.NewWriter(outputFile, reporter, &currentProgress)
-			written, err = io.Copy(writer, srcFile)
+			_, err = io.Copy(writer, srcFile)
 		} else {
-			written, err = io.Copy(outputFile, srcFile)
+			_, err = io.Copy(outputFile, srcFile)
 		}
 
 		// We can't just defer these as they need to be closed on each loop iteration
@@ -123,11 +119,6 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 
 		if err != nil {
 			return fmt.Errorf("could not write to file %s: %w", targetPath, err)
-		}
-
-		// Update progress if not using progress writer
-		if reporter == nil {
-			currentProgress += written
 		}
 	}
 
@@ -164,6 +155,25 @@ func getTopLevelItem(path string) string {
 	}
 
 	return cleaned[:idx]
+}
+
+// ShouldCreateSubdirStream checks if extraction should create a subdirectory
+// by writing the stream to a temp file and inspecting it.
+func ShouldCreateSubdirStream(stream io.Reader) (bool, error) {
+	tempFile, err := os.CreateTemp("", "unz-*.zip")
+	if err != nil {
+		return false, fmt.Errorf("could not create temporary file: %w", err)
+	}
+	tempPath := tempFile.Name()
+	defer os.Remove(tempPath)
+
+	if _, err := io.Copy(tempFile, stream); err != nil {
+		tempFile.Close()
+		return false, fmt.Errorf("could not write ZIP to temporary file: %w", err)
+	}
+	tempFile.Close()
+
+	return ShouldCreateSubdirFile(tempPath)
 }
 
 // ShouldCreateSubdirFile checks if extraction should create a subdirectory
