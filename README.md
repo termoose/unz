@@ -29,3 +29,6 @@ unz https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.0.1.tar.gz
 # "I went ahead and put it in our S3 bucket"
 unz s3://mylovelycoworker/files4friends/company_secrets.tar.bz2
 ```
+
+## Contribute
+Yes, please. Check out [CONTRIBUTE.md](CONTRIBUTE.md).
