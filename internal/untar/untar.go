@@ -16,14 +16,36 @@ func init() {
 		formats.NewArchiver("tar").
 			WithExtensions(".tar").
 			WithMagicNumber([]byte("ustar"), 257).
+			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
+			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
 			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(false),
 	)
 }
 
-func Extract(stream io.Reader) error {
-	return nil
+// ExtractFile extracts a TAR archive from a file path
+func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
+	file, err := os.Open(filename)
+	if err != nil {
+		return fmt.Errorf("could not open TAR file: %w", err)
+	}
+	defer file.Close()
+
+	return ExtractFromReader(targetDirectory, file, reporter)
+}
+
+// ShouldCreateSubdirFile checks if extraction should create a subdirectory
+// by inspecting the TAR file. Returns true if the archive has multiple
+// top-level items.
+func ShouldCreateSubdirFile(filename string) (bool, error) {
+	file, err := os.Open(filename)
+	if err != nil {
+		return false, fmt.Errorf("could not open TAR file: %w", err)
+	}
+	defer file.Close()
+
+	return ShouldCreateSubdirStream(file)
 }
 
 // getTopLevelItem extracts the top-level directory or file name from a path

@@ -17,15 +17,15 @@ func init() {
 			WithExtensions(".rar").
 			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00). // RAR 5.0+
 			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00).       // RAR 1.5-4.x
-			WithExtractFile(ExtractFromPath).
+			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
 			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
 			WithRequiresSeek(true),
 	)
 }
 
-// ExtractFromPath extracts a RAR archive file
-func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
+// ExtractFile extracts a RAR archive file
+func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
@@ -128,7 +128,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 	tempFile.Close()
 
 	// Extract from temp file
-	return ExtractFromPath(targetDirectory, tempPath, reporter)
+	return ExtractFile(targetDirectory, tempPath, reporter)
 }
 
 // getTopLevelItem extracts the top-level directory or file name from a path

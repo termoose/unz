@@ -22,7 +22,7 @@ func TestExtractFile(t *testing.T) {
 	targetDir := "test_output"
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFromPath(targetDir, testArchive, nil)
+	err := ExtractFile(targetDir, testArchive, nil)
 	if err != nil {
 		t.Fatalf("error extracting 7z: %s", err)
 	}

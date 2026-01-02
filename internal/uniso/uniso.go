@@ -19,15 +19,15 @@ func init() {
 			WithMagicNumber([]byte("CD001"), 0x8001). // ISO 9660 magic bytes at offset 32769
 			WithMagicNumber([]byte("CD001"), 0x8801). // ISO 9660 supplementary descriptor
 			WithMagicNumber([]byte("CD001"), 0x9001). // ISO 9660 boot record
-			WithExtractFile(ExtractFromPath).
+			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
 			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
 			WithRequiresSeek(true),
 	)
 }
 
-// ExtractFromPath extracts an ISO 9660 archive file.
-func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
+// ExtractFile extracts an ISO 9660 archive file.
+func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
@@ -85,7 +85,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 	tempFile.Close()
 
 	// Extract from temp file
-	return ExtractFromPath(targetDirectory, tempPath, reporter)
+	return ExtractFile(targetDirectory, tempPath, reporter)
 }
 
 // calculateTotalSize recursively calculates the total size of all files in the ISO

@@ -12,7 +12,7 @@ func TestExtractFile(t *testing.T) {
 
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFromPath(targetDir, filename, nil)
+	err := ExtractFile(targetDir, filename, nil)
 	if err != nil {
 		t.Fatalf("error extracting RAR: %s", err)
 	}

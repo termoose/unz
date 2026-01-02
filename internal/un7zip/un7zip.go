@@ -16,15 +16,15 @@ func init() {
 		formats.NewArchiver("7z").
 			WithExtensions(".7z").
 			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
-			WithExtractFile(ExtractFromPath).
+			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
 			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
 			WithRequiresSeek(true),
 	)
 }
 
-// ExtractFromPath extracts a 7z archive file using the bodgit/sevenzip library.
-func ExtractFromPath(targetDirectory string, filename string, reporter progress.Reporter) error {
+// ExtractFile extracts a 7z archive file using the bodgit/sevenzip library.
+func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error {
 	// Ensure target directory exists
 	if err := os.MkdirAll(targetDirectory, 0755); err != nil {
 		return fmt.Errorf("could not create target directory %s: %w", targetDirectory, err)
@@ -129,7 +129,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 	tempFile.Close()
 
 	// Extract from temp file
-	return ExtractFromPath(targetDirectory, tempPath, reporter)
+	return ExtractFile(targetDirectory, tempPath, reporter)
 }
 
 // getTopLevelItem extracts the top-level directory or file name from a path

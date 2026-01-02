@@ -21,7 +21,7 @@ func TestExtract(t *testing.T) {
 	defer os.Remove(filename)
 	defer os.RemoveAll(targetDir)
 
-	err := ExtractFromPath(targetDir, filename, nil)
+	err := ExtractFile(targetDir, filename, nil)
 	if err != nil {
 		t.Errorf("error extracting ISO: %s", err)
 	}
