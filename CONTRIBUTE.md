@@ -14,7 +14,11 @@ touch unmasterpacker_test.go
 
 ### Decompressor
 This is what's needed if you are implementing what we're calling a decompressor.
-It's a compression scheme that one file in (`file.gz`) and one file in (`file`).
+It's a scheme where we get one file in and one file out.
+```bash
+file.gz -> file
+```
+
 When implementing a decompressor you need to implement part of the `Decompressor`
 interface, namely these two functions
 
