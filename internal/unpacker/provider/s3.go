@@ -33,7 +33,7 @@ func (s *S3ProviderFactory) CanHandle(input string) bool {
 	return u.Scheme == "s3"
 }
 
-func (s *S3ProviderFactory) Create(input string) (SourceProvider, error) {
+func (s *S3ProviderFactory) Create(ctx context.Context, input string) (SourceProvider, error) {
 	u, err := url.Parse(input)
 	if err != nil {
 		return nil, fmt.Errorf("invalid S3 URI: %w", err)
@@ -50,7 +50,6 @@ func (s *S3ProviderFactory) Create(input string) (SourceProvider, error) {
 	}
 
 	// Load AWS config with a default region
-	ctx := context.Background()
 	cfg, err := config.LoadDefaultConfig(ctx,
 		config.WithRegion("us-east-1"), // Default region for initial bucket lookup
 	)
@@ -72,7 +71,7 @@ func (s *S3ProviderFactory) Create(input string) (SourceProvider, error) {
 	client := s3.NewFromConfig(cfg)
 
 	// Get the object
-	result, err := client.GetObject(context.TODO(), &s3.GetObjectInput{
+	result, err := client.GetObject(ctx, &s3.GetObjectInput{
 		Bucket: &bucket,
 		Key:    &key,
 	})

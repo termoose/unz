@@ -1,6 +1,7 @@
 package uncompress
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -19,7 +20,7 @@ func init() {
 	)
 }
 
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(_ context.Context, stream io.Reader) (io.Reader, error) {
 	// Unix compress .Z files, not supported the Go standard library
 	reader, err := dcompress.NewReader(stream)
 	if err != nil {
@@ -28,8 +29,8 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	return reader, nil
 }
 
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	reader, err := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	reader, err := Extract(ctx, stream)
 	if err != nil {
 		return err
 	}

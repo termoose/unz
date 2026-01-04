@@ -20,15 +20,15 @@ func init() {
 	)
 }
 
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(ctx context.Context, stream io.Reader) (io.Reader, error) {
 	// Use pbzip2 for parallel decompression which is significantly faster
 	// pbzip2.NewReader doesn't return an error, it returns an io.Reader directly
-	pbz2Reader := pbzip2.NewReader(context.Background(), stream)
+	pbz2Reader := pbzip2.NewReader(ctx, stream)
 	return pbz2Reader, nil
 }
 
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	bzip2Reader, _ := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	bzip2Reader, _ := Extract(ctx, stream)
 
 	outputFile, err := os.Create(targetFile)
 	if err != nil {

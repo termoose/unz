@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"context"
 	"io"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
@@ -42,5 +43,5 @@ type ProviderFactory interface {
 	CanHandle(input string) bool
 
 	// Create creates a new provider instance
-	Create(input string) (SourceProvider, error)
+	Create(ctx context.Context, input string) (SourceProvider, error)
 }

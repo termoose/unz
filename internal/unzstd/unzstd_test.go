@@ -1,6 +1,7 @@
 package unzstd
 
 import (
+	"context"
 	"os"
 	"testing"
 )
@@ -17,7 +18,7 @@ func TestExtractToFile(t *testing.T) {
 	}
 	defer handle.Close()
 
-	err = ExtractToFile(targetFile, handle)
+	err = ExtractToFile(context.Background(), targetFile, handle)
 	if err != nil {
 		t.Errorf("error extracting file %s: %s", filename, err)
 	}

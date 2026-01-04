@@ -2,6 +2,7 @@ package ungzip
 
 import (
 	"compress/gzip"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -19,7 +20,7 @@ func init() {
 	)
 }
 
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(_ context.Context, stream io.Reader) (io.Reader, error) {
 	// Use standard gzip for decompression
 	// Note: We tried pgzip (parallel gzip) but it had issues with certain streams
 	// (e.g., small files, HTTP streams) returning premature EOF errors
@@ -31,8 +32,8 @@ func Extract(stream io.Reader) (io.Reader, error) {
 	return gzipReader, nil
 }
 
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	gzipReader, err := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	gzipReader, err := Extract(ctx, stream)
 
 	outputFile, err := os.Create(targetFile)
 	if err != nil {

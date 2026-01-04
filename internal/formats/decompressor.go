@@ -1,24 +1,27 @@
 package formats
 
-import "io"
+import (
+	"context"
+	"io"
+)
 
 // decompressor is a generic implementation of the Decompressor interface
 // that delegates to provided functions
 type decompressor struct {
 	formatBase
-	decompressFunc   func(io.Reader) (io.Reader, error)
-	decompressToFile func(string, io.Reader) error
+	decompressFunc   func(context.Context, io.Reader) (io.Reader, error)
+	decompressToFile func(context.Context, string, io.Reader) error
 }
 
 // Ensure decompressor implements Decompressor
 var _ Decompressor = (*decompressor)(nil)
 
-func (d *decompressor) Decompress(stream io.Reader) (io.Reader, error) {
-	return d.decompressFunc(stream)
+func (d *decompressor) Decompress(ctx context.Context, stream io.Reader) (io.Reader, error) {
+	return d.decompressFunc(ctx, stream)
 }
 
-func (d *decompressor) DecompressToFile(targetFile string, stream io.Reader) error {
-	return d.decompressToFile(targetFile, stream)
+func (d *decompressor) DecompressToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	return d.decompressToFile(ctx, targetFile, stream)
 }
 
 // NewDecompressor creates a new Decompressor with builder methods
@@ -49,13 +52,13 @@ func (d *decompressor) WithMagicNumber(bytes []byte, offset int) *decompressor {
 }
 
 // WithDecompressor sets the decompression function
-func (d *decompressor) WithDecompressor(fn func(io.Reader) (io.Reader, error)) *decompressor {
+func (d *decompressor) WithDecompressor(fn func(context.Context, io.Reader) (io.Reader, error)) *decompressor {
 	d.decompressFunc = fn
 	return d
 }
 
 // WithDecompressToFile sets the decompress-to-file function
-func (d *decompressor) WithDecompressToFile(fn func(string, io.Reader) error) *decompressor {
+func (d *decompressor) WithDecompressToFile(fn func(context.Context, string, io.Reader) error) *decompressor {
 	d.decompressToFile = fn
 	return d
 }

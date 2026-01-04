@@ -1,6 +1,7 @@
 package uncompress
 
 import (
+	"context"
 	"os"
 	"testing"
 )
@@ -21,7 +22,7 @@ func TestExtractToFile(t *testing.T) {
 	defer fileHandle.Close()
 
 	// Extract the file
-	err = ExtractToFile(outputFile, fileHandle)
+	err = ExtractToFile(context.Background(), outputFile, fileHandle)
 	if err != nil {
 		t.Fatalf("failed to extract file: %v", err)
 	}

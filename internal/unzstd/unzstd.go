@@ -1,6 +1,7 @@
 package unzstd
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -20,7 +21,7 @@ func init() {
 }
 
 // Extract decompresses a zstd stream and returns a reader for the decompressed data
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(_ context.Context, stream io.Reader) (io.Reader, error) {
 	decoder, err := zstd.NewReader(stream)
 	if err != nil {
 		return nil, fmt.Errorf("could not create zstd reader: %w", err)
@@ -30,8 +31,8 @@ func Extract(stream io.Reader) (io.Reader, error) {
 }
 
 // ExtractToFile decompresses a zstd stream and writes it to a file
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	zstdReader, err := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	zstdReader, err := Extract(ctx, stream)
 	if err != nil {
 		return err
 	}

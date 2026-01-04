@@ -2,6 +2,7 @@ package unpacker
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -26,7 +27,7 @@ import (
 )
 
 // unpackStreamWithProgress is like unpackStream but with optional progress reporting.
-func unpackStreamWithProgress(stream io.Reader, output string, inputPath string, canSeek bool, reporter progress.Reporter) error {
+func unpackStreamWithProgress(ctx context.Context, stream io.Reader, output string, inputPath string, canSeek bool, reporter progress.Reporter) error {
 	magicBytes, err := readMagicBytes(stream)
 	if err != nil {
 		return err
@@ -40,13 +41,13 @@ func unpackStreamWithProgress(stream io.Reader, output string, inputPath string,
 
 	// Try to detect a decompressor first (compression formats come before archive formats)
 	if decompressor := registry.DetectDecompressor(magicBytes); decompressor != nil {
-		decompressed, err := decompressor.Decompress(reader)
+		decompressed, err := decompressor.Decompress(ctx, reader)
 		if err != nil {
 			return fmt.Errorf("failed to decompress %s: %w", decompressor.Name(), err)
 		}
 
 		// Recursively process the decompressed stream
-		return unpackStreamWithProgress(decompressed, output, inputPath, canSeek, reporter)
+		return unpackStreamWithProgress(ctx, decompressed, output, inputPath, canSeek, reporter)
 	}
 
 	// Try to detect an archiver

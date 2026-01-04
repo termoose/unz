@@ -2,6 +2,7 @@ package formats
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 
@@ -55,10 +56,10 @@ type Decompressor interface {
 	Format
 
 	// Decompress returns a reader for the decompressed data
-	Decompress(stream io.Reader) (io.Reader, error)
+	Decompress(ctx context.Context, stream io.Reader) (io.Reader, error)
 
 	// DecompressToFile decompresses stream and writes to a file
-	DecompressToFile(targetFile string, stream io.Reader) error
+	DecompressToFile(ctx context.Context, targetFile string, stream io.Reader) error
 }
 
 // Archiver is a format that extracts files from an archive to disk

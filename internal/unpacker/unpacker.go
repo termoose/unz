@@ -1,6 +1,7 @@
 package unpacker
 
 import (
+	"context"
 	"fmt"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
@@ -13,13 +14,13 @@ var defaultFactories = []provider.ProviderFactory{
 	&provider.FileProviderFactory{}, // File is the fallback
 }
 
-func Unpack(input, output string) error {
-	return UnpackWithProgress(input, output, nil)
+func Unpack(ctx context.Context, input, output string) error {
+	return UnpackWithProgress(ctx, input, output, nil)
 }
 
 // UnpackWithProgress unpacks an archive with optional progress reporting.
-func UnpackWithProgress(input, output string, reporter progress.Reporter) error {
-	prov, err := getProvider(input)
+func UnpackWithProgress(ctx context.Context, input, output string, reporter progress.Reporter) error {
+	prov, err := getProvider(ctx, input)
 	if err != nil {
 		return err
 	}
@@ -39,14 +40,14 @@ func UnpackWithProgress(input, output string, reporter progress.Reporter) error 
 		reader = progress.NewReader(reader, reporter)
 	}
 
-	return unpackStreamWithProgress(reader, output, prov.GetPath(), prov.CanSeek(), reporter)
+	return unpackStreamWithProgress(ctx, reader, output, prov.GetPath(), prov.CanSeek(), reporter)
 }
 
 // getProvider finds and creates the appropriate provider for the given input
-func getProvider(input string) (provider.SourceProvider, error) {
+func getProvider(ctx context.Context, input string) (provider.SourceProvider, error) {
 	for _, factory := range defaultFactories {
 		if factory.CanHandle(input) {
-			prov, err := factory.Create(input)
+			prov, err := factory.Create(ctx, input)
 			if err != nil {
 				return nil, err
 			}

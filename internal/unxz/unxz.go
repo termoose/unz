@@ -1,6 +1,7 @@
 package unxz
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -22,7 +23,7 @@ func init() {
 
 // Extract decompresses an xz stream. It attempts to use the native xz command
 // for better performance, falling back to pure Go implementation if unavailable.
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(_ context.Context, stream io.Reader) (io.Reader, error) {
 	// Check if native xz command is available
 	xzPath, err := exec.LookPath("xz")
 	if err == nil {
@@ -44,8 +45,8 @@ func extractWithGo(stream io.Reader) (io.Reader, error) {
 	return xzReader, nil
 }
 
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	zxReader, err := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	zxReader, err := Extract(ctx, stream)
 
 	outputFile, err := os.Create(targetFile)
 	if err != nil {

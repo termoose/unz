@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"git.sr.ht/~birkedal/unz/internal/formats"
 	"git.sr.ht/~birkedal/unz/internal/tui"
@@ -74,16 +77,24 @@ func main() {
 		output = args[1]
 	}
 
+	// Create a context that cancels on interrupt signals
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+
 	var err error
 	if !*noProgress {
 		// Run with TUI progress bar
-		err = runWithProgress(filename, output)
+		err = runWithProgress(ctx, filename, output)
 	} else {
 		// Run without progress
-		err = unpacker.Unpack(filename, output)
+		err = unpacker.Unpack(ctx, filename, output)
 	}
 
 	if err != nil {
+		if ctx.Err() != nil {
+			fmt.Println("Operation cancelled")
+			os.Exit(130) // Standard exit code for SIGINT
+		}
 		fmt.Printf("Error unpacking: %v\n", err)
 		os.Exit(1)
 	}
@@ -119,7 +130,7 @@ func printDecompressors() {
 	}
 }
 
-func runWithProgress(filename, output string) error {
+func runWithProgress(ctx context.Context, filename, output string) error {
 	// Initialize the TUI model
 	model := tui.NewModel()
 	program := tea.NewProgram(model)
@@ -130,7 +141,7 @@ func runWithProgress(filename, output string) error {
 	// Run unpacker in a goroutine
 	errChan := make(chan error, 1)
 	go func() {
-		err := unpacker.UnpackWithProgress(filename, output, reporter)
+		err := unpacker.UnpackWithProgress(ctx, filename, output, reporter)
 		reporter.Done()
 		errChan <- err
 	}()

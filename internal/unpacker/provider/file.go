@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/url"
@@ -29,7 +30,7 @@ func (f *FileProviderFactory) CanHandle(input string) bool {
 	return u.Scheme == "" || u.Scheme == "file"
 }
 
-func (f *FileProviderFactory) Create(input string) (SourceProvider, error) {
+func (f *FileProviderFactory) Create(_ context.Context, input string) (SourceProvider, error) {
 	file, err := os.Open(input)
 	if err != nil {
 		return nil, fmt.Errorf("could not open file %s: %w", input, err)

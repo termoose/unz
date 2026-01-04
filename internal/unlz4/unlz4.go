@@ -2,6 +2,7 @@ package unlz4
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -22,7 +23,7 @@ func init() {
 
 // Extract decompresses an lz4 stream and returns a reader for the decompressed data
 // Buffers the entire output to avoid stream rewinding issues after file type detection
-func Extract(stream io.Reader) (io.Reader, error) {
+func Extract(_ context.Context, stream io.Reader) (io.Reader, error) {
 	lz4Reader := lz4.NewReader(stream)
 
 	// Buffer the entire decompressed output to avoid issues with MultiReader
@@ -37,8 +38,8 @@ func Extract(stream io.Reader) (io.Reader, error) {
 }
 
 // ExtractToFile decompresses an lz4 stream and writes it to a file
-func ExtractToFile(targetFile string, stream io.Reader) error {
-	lz4Reader, err := Extract(stream)
+func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
+	lz4Reader, err := Extract(ctx, stream)
 	if err != nil {
 		return err
 	}

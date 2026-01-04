@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -25,8 +26,13 @@ func (h *HTTPProviderFactory) CanHandle(input string) bool {
 	return u.Scheme == "http" || u.Scheme == "https"
 }
 
-func (h *HTTPProviderFactory) Create(input string) (SourceProvider, error) {
-	resp, err := http.Get(input)
+func (h *HTTPProviderFactory) Create(ctx context.Context, input string) (SourceProvider, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, input, nil)
+	if err != nil {
+		return nil, fmt.Errorf("could not create request for %s: %w", input, err)
+	}
+
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("could not fetch URL %s: %w", input, err)
 	}
