@@ -35,11 +35,25 @@ unz s3://mylovelycoworker/files4friends/company_secrets.tar.bz2
 ### Archive Formats
 <!-- BEGIN ARCHIVERS -->
 | Format | Extensions |
+|--------|------------|
+| 7z | .7z |
+| ar | .ar, .a |
+| iso | .iso |
+| rar | .rar |
+| tar | .tar |
+| zip | .zip |
 <!-- END ARCHIVERS -->
 
 ### Compression Formats
 <!-- BEGIN DECOMPRESSORS -->
 | Format | Extensions |
+|--------|------------|
+| bzip2 | .bz2, .bzip2, .tbz2 |
+| compress | .Z |
+| gzip | .gz, .gzip, .tgz |
+| lz4 | .lz4 |
+| xz | .xz, .txz |
+| zstd | .zst, .zstd |
 <!-- END DECOMPRESSORS -->
 
 ## Contribute
