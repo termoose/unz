@@ -18,8 +18,6 @@ func init() {
 			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(true),
 	)
 }
@@ -125,84 +123,4 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 
 	// Extract from temp file
 	return ExtractFile(targetDirectory, tempPath, reporter)
-}
-
-// getTopLevelItem extracts the top-level directory or file name from a path
-func getTopLevelItem(path string) string {
-	// Clean the path
-	cleaned := filepath.Clean(path)
-
-	// Handle special cases
-	if cleaned == "." || cleaned == "/" {
-		return ""
-	}
-
-	// Remove leading slashes
-	for len(cleaned) > 0 && cleaned[0] == '/' {
-		cleaned = cleaned[1:]
-	}
-
-	if cleaned == "" {
-		return ""
-	}
-
-	// Find first separator
-	idx := 0
-	for idx < len(cleaned) && cleaned[idx] != filepath.Separator && cleaned[idx] != '/' {
-		idx++
-	}
-
-	if idx == 0 {
-		return ""
-	}
-
-	return cleaned[:idx]
-}
-
-// ShouldCreateSubdirStream checks if extraction should create a subdirectory
-// by writing the stream to a temp file and inspecting it.
-func ShouldCreateSubdirStream(stream io.Reader) (bool, error) {
-	tempFile, err := os.CreateTemp("", "unz-*.7z")
-	if err != nil {
-		return false, fmt.Errorf("could not create temporary file: %w", err)
-	}
-	tempPath := tempFile.Name()
-	defer os.Remove(tempPath)
-
-	if _, err := io.Copy(tempFile, stream); err != nil {
-		tempFile.Close()
-		return false, fmt.Errorf("could not write 7z to temporary file: %w", err)
-	}
-	tempFile.Close()
-
-	return ShouldCreateSubdirFile(tempPath)
-}
-
-// ShouldCreateSubdirFile checks if extraction should create a subdirectory
-// by inspecting the 7z file. Returns true if the archive has multiple
-// top-level items. Uses early-exit optimization for performance.
-func ShouldCreateSubdirFile(filename string) (bool, error) {
-	r, err := sevenzip.OpenReader(filename)
-	if err != nil {
-		return false, fmt.Errorf("could not open 7z archive: %w", err)
-	}
-	defer r.Close()
-
-	topLevelMap := make(map[string]bool)
-
-	for _, f := range r.File {
-		topLevel := getTopLevelItem(f.Name)
-		if topLevel != "" {
-			topLevelMap[topLevel] = true
-
-			// Early exit optimization: if we found more than 1 top-level item,
-			// we know we need a subdirectory
-			if len(topLevelMap) > 1 {
-				return true, nil
-			}
-		}
-	}
-
-	// If we have 0 or 1 top-level items, we don't need a subdirectory
-	return len(topLevelMap) > 1, nil
 }

@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewDecompressor("xz").
-			WithExtensions(".xz").
+			WithExtensions(".xz", ".txz").
 			WithMagicBytes(0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00).
 			WithDecompressor(Extract).
 			WithDecompressToFile(ExtractToFile),

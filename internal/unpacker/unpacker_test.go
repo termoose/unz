@@ -140,9 +140,12 @@ func TestRecursiveDecompression(t *testing.T) {
 	}
 
 	// Verify the extracted files exist with correct content
+	// Note: The archive is named test_archive.tar.gz.xz.Z, so a subdirectory
+	// "test_archive" is created. The tar itself contains test_archive/file*.txt,
+	// resulting in test_archive/test_archive/file*.txt
 	expectedFiles := map[string]string{
-		"test_archive/file1.txt": "This is file 1\n",
-		"test_archive/file2.txt": "This is file 2\n",
+		"test_archive/test_archive/file1.txt": "This is file 1\n",
+		"test_archive/test_archive/file2.txt": "This is file 2\n",
 	}
 
 	for relPath, expectedContent := range expectedFiles {
@@ -164,6 +167,42 @@ func TestRecursiveDecompression(t *testing.T) {
 		if string(content) != expectedContent {
 			t.Errorf("file %s content mismatch.\nExpected: %q\nGot: %q",
 				fullPath, expectedContent, string(content))
+		}
+	}
+}
+
+func TestTgzExtensionStripping(t *testing.T) {
+	// Test that .tgz extension is properly stripped when creating subdirectory
+	inputFile := "bundle.tgz"
+	outputDir := t.TempDir()
+
+	// Unpack the .tgz file
+	err := Unpack(context.Background(), inputFile, outputDir)
+	if err != nil {
+		t.Fatalf("failed to unpack .tgz archive: %v", err)
+	}
+
+	// The subdirectory should be named "bundle", not "bundle.tgz"
+	bundleDir := filepath.Join(outputDir, "bundle")
+	if _, err := os.Stat(bundleDir); os.IsNotExist(err) {
+		// Check if it incorrectly created bundle.tgz directory
+		wrongDir := filepath.Join(outputDir, "bundle.tgz")
+		if _, err := os.Stat(wrongDir); err == nil {
+			t.Fatalf("extension not stripped: created %s instead of %s", wrongDir, bundleDir)
+		}
+		t.Fatalf("expected directory %s was not created", bundleDir)
+	}
+
+	// Verify extracted content exists (files are inside bundle/ subdirectory)
+	expectedFiles := []string{
+		"bundle/file1.txt",
+		"bundle/file2.txt",
+	}
+
+	for _, relPath := range expectedFiles {
+		fullPath := filepath.Join(outputDir, relPath)
+		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
+			t.Errorf("expected file %s does not exist", fullPath)
 		}
 	}
 }
@@ -220,9 +259,20 @@ func TestUnpackZipGzFromHTTP(t *testing.T) {
 		t.Fatalf("failed to unpack .zip.gz from HTTP: %v", err)
 	}
 
+	// The subdirectory is named after the URL host:port (e.g., "127.0.0.1:12345")
+	// Find the created subdirectory
+	entries, err := os.ReadDir(outputDir)
+	if err != nil {
+		t.Fatalf("failed to read output directory: %v", err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("expected 1 subdirectory, got %d", len(entries))
+	}
+	subdir := filepath.Join(outputDir, entries[0].Name())
+
 	// Verify extracted files
 	for name, expectedContent := range files {
-		fullPath := filepath.Join(outputDir, name)
+		fullPath := filepath.Join(subdir, name)
 
 		// Check file exists
 		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
@@ -291,9 +341,20 @@ func TestUnpackFromHTTP(t *testing.T) {
 		t.Fatalf("failed to unpack from HTTP: %v", err)
 	}
 
+	// The subdirectory is named after the URL host:port (e.g., "127.0.0.1:12345")
+	// Find the created subdirectory
+	entries, err := os.ReadDir(outputDir)
+	if err != nil {
+		t.Fatalf("failed to read output directory: %v", err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("expected 1 subdirectory, got %d", len(entries))
+	}
+	subdir := filepath.Join(outputDir, entries[0].Name())
+
 	// Verify extracted files
 	for name, expectedContent := range files {
-		fullPath := filepath.Join(outputDir, name)
+		fullPath := filepath.Join(subdir, name)
 
 		// Check file exists
 		if _, err := os.Stat(fullPath); os.IsNotExist(err) {

@@ -18,8 +18,6 @@ func init() {
 			WithMagicNumber([]byte("ustar"), 257).
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(false),
 	)
 }
@@ -33,97 +31,6 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 	defer file.Close()
 
 	return ExtractFromReader(targetDirectory, file, reporter)
-}
-
-// ShouldCreateSubdirFile checks if extraction should create a subdirectory
-// by inspecting the TAR file. Returns true if the archive has multiple
-// top-level items.
-func ShouldCreateSubdirFile(filename string) (bool, error) {
-	file, err := os.Open(filename)
-	if err != nil {
-		return false, fmt.Errorf("could not open TAR file: %w", err)
-	}
-	defer file.Close()
-
-	return ShouldCreateSubdirStream(file)
-}
-
-// getTopLevelItem extracts the top-level directory or file name from a path
-func getTopLevelItem(path string) string {
-	// Clean the path
-	cleaned := filepath.Clean(path)
-
-	// Handle paths with multiple separators
-	if cleaned == "." || cleaned == "/" {
-		return ""
-	}
-
-	// Get first component
-	for len(cleaned) > 0 && cleaned[0] == '/' {
-		cleaned = cleaned[1:]
-	}
-
-	if cleaned == "" {
-		return ""
-	}
-
-	// Find first separator
-	idx := 0
-	for idx < len(cleaned) && cleaned[idx] != filepath.Separator && cleaned[idx] != '/' {
-		idx++
-	}
-
-	if idx == 0 {
-		return ""
-	}
-
-	return cleaned[:idx]
-}
-
-// ShouldCreateSubdirStream checks if extraction should create a subdirectory
-// by inspecting the TAR stream headers. Returns true if the archive has multiple
-// top-level items. Uses early-exit optimization for performance.
-func ShouldCreateSubdirStream(stream io.Reader) (bool, error) {
-	tarReader := tar.NewReader(stream)
-	topLevelMap := make(map[string]bool)
-
-	for {
-		header, err := tarReader.Next()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return false, fmt.Errorf("error reading tar header: %w", err)
-		}
-
-		// Skip PAX global headers
-		if header.Typeflag == tar.TypeXGlobalHeader {
-			continue
-		}
-
-		topLevel := getTopLevelItem(header.Name)
-		if topLevel != "" {
-			topLevelMap[topLevel] = true
-
-			// Early exit optimization: if we found more than 1 top-level item,
-			// we know we need a subdirectory
-			if len(topLevelMap) > 1 {
-				return true, nil
-			}
-		}
-
-		// Skip file content - only read headers for performance
-		// This is critical for streaming performance
-		if header.Typeflag == tar.TypeReg || header.Typeflag == tar.TypeRegA {
-			_, err := io.Copy(io.Discard, tarReader)
-			if err != nil {
-				return false, fmt.Errorf("error skipping tar file content: %w", err)
-			}
-		}
-	}
-
-	// If we have 0 or 1 top-level items, we don't need a subdirectory
-	return len(topLevelMap) > 1, nil
 }
 
 func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progress.Reporter) error {

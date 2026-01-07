@@ -13,7 +13,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewDecompressor("bzip2").
-			WithExtensions(".bz2", ".bzip2").
+			WithExtensions(".bz2", ".bzip2", ".tbz2").
 			WithMagicBytes(0x42, 0x5a, 0x68).
 			WithDecompressor(Extract).
 			WithDecompressToFile(ExtractToFile),

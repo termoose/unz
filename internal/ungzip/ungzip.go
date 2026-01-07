@@ -13,7 +13,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewDecompressor("gzip").
-			WithExtensions(".gz", ".gzip").
+			WithExtensions(".gz", ".gzip", ".tgz").
 			WithMagicBytes(0x1f, 0x8b).
 			WithDecompressor(Extract).
 			WithDecompressToFile(ExtractToFile),

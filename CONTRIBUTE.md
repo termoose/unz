@@ -43,12 +43,9 @@ into one file that is then ready for compression (typically `bundle.tar.gz`).
 ```go
 func ExtractFile(targetDirectory string, filename string, reporter progress.Reporter) error
 func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progress.Reporter) error
-func ShouldCreateSubdirFile(filename string) (bool, error)
-func ShouldCreateSubdirStream(stream io.Reader) (bool, error)
 ```
 
-Puh that's a lot of functions! Luckily `ExtractFile` is usually just a small wrapper
-around `ExtractFromReader` (just look in `untar.go`).
+`ExtractFile` is usually just a small wrapper around `ExtractFromReader` (just look in `untar.go`).
 The `reporter` is there for creating nice status bars, so you need to find the size
 of your archive and set it using `reporter.SetTotal`. Then you set the current
 filename that we unarchive with `reporter.SetFile` to make them flash rapidly in
@@ -58,12 +55,6 @@ Then in the end we wrap the `io.Reader` like so:
 writer := progress.NewWriter(outputFile, reporter, &currentProgress)
 ```
 Take a look in `unzip.go` for a nice example.
-
-The last two functions are there to signal that the unarchiver should create a sub directory
-to avoid flodding your `pwd` with lots of files! We've all been there.
-These functions can usually look at all top level items in the archive and return `true` if
-there are more than one top level items. `ShouldCreateSubdirFile` is again usually just a
-wrapper around `ShouldCreateSubdirStream`. Look at `untar.go` for an example.
 
 ## Step 2: register everything!
 
@@ -106,8 +97,6 @@ func init() {
 			WithMagicBytes(0x04, 0x03, 0x02, 0x01). // Old stuff!
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
-			WithShouldCreateSubdirFile(ShouldCreateSubdirFile).
-			WithShouldCreateSubdirStream(ShouldCreateSubdirStream).
 			WithRequiresSeek(true),
 	)
 }

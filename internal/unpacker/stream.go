@@ -57,24 +57,24 @@ func unpackStreamWithProgress(ctx context.Context, stream io.Reader, output stri
 			reporter.SetExtracting()
 		}
 
-		// Determine if we should create a subdirectory for the extracted files
-		actualOutput := output
-		if canSeek {
-			// For seekable files, check if we should create a subdirectory
-			shouldCreateSubdir, err := archiver.ShouldCreateSubdirFile(inputPath)
-			if err == nil && shouldCreateSubdir {
-				// Create subdirectory named after the archive (without extension)
-				baseName := filepath.Base(inputPath)
-				// Remove all known extensions
-				for ext := range registry.GetAllExtensions() {
+		// Always create a subdirectory named after the archive (without extensions)
+		baseName := filepath.Base(inputPath)
+		extensions := registry.GetAllExtensions()
+		// Keep stripping extensions until no more can be removed
+		for {
+			stripped := false
+			for ext := range extensions {
+				if strings.HasSuffix(baseName, ext) {
 					baseName = strings.TrimSuffix(baseName, ext)
+					stripped = true
+					break // Restart the loop to check all extensions again
 				}
-				actualOutput = filepath.Join(output, baseName)
+			}
+			if !stripped {
+				break
 			}
 		}
-		// Note: We don't check ShouldCreateSubdirStream for non-seekable streams
-		// because calling it would consume the stream. For non-seekable streams,
-		// we extract directly to the output directory.
+		actualOutput := filepath.Join(output, baseName)
 
 		// Handle archives that require seeking
 		if archiver.RequiresSeek() {
@@ -120,24 +120,18 @@ func extractPlainFile(targetDirectory string, reader io.Reader, inputPath string
 	return nil
 }
 
-// determineOutputFilename removes compression/archive extensions to get the output filename
+// determineOutputFilename removes the last extension to get the output filename
 func determineOutputFilename(inputPath string) string {
 	// Extract base filename from path (handles both file paths and URLs)
 	name := filepath.Base(inputPath)
 
-	// Get all extensions from the registry
-	registry := formats.GetDefaultRegistry()
-	allExtensions := registry.GetAllExtensions()
-
-	// Try to remove known extensions
-	for ext := range allExtensions {
-		if strings.HasSuffix(name, ext) {
-			return strings.TrimSuffix(name, ext)
-		}
+	// Find the last dot and strip the extension
+	if idx := strings.LastIndex(name, "."); idx > 0 {
+		return name[:idx]
 	}
 
-	// If no known extension, just append ".decompressed"
-	return name + ".decompressed"
+	// No extension found, keep the original name
+	return name
 }
 
 func readMagicBytes(stream io.Reader) ([]byte, error) {

@@ -10,11 +10,9 @@ import (
 // that delegates to provided functions
 type archiver struct {
 	formatBase
-	extractFile              func(string, string, progress.Reporter) error
-	extractStream            func(string, io.Reader, progress.Reporter) error
-	requiresSeek             bool
-	shouldCreateSubdirFile   func(string) (bool, error)
-	shouldCreateSubdirStream func(io.Reader) (bool, error)
+	extractFile   func(string, string, progress.Reporter) error
+	extractStream func(string, io.Reader, progress.Reporter) error
+	requiresSeek  bool
 }
 
 // Ensure archiver implements Archiver
@@ -33,20 +31,6 @@ func (a *archiver) ExtractStream(targetDirectory string, stream io.Reader, repor
 
 func (a *archiver) RequiresSeek() bool {
 	return a.requiresSeek
-}
-
-func (a *archiver) ShouldCreateSubdirFile(filename string) (bool, error) {
-	if a.shouldCreateSubdirFile == nil {
-		return false, ErrNotImplemented
-	}
-	return a.shouldCreateSubdirFile(filename)
-}
-
-func (a *archiver) ShouldCreateSubdirStream(stream io.Reader) (bool, error) {
-	if a.shouldCreateSubdirStream == nil {
-		return false, ErrNotImplemented
-	}
-	return a.shouldCreateSubdirStream(stream)
 }
 
 // NewArchiver creates a new Archiver with builder methods
@@ -91,17 +75,5 @@ func (a *archiver) WithExtractStream(fn func(string, io.Reader, progress.Reporte
 // WithRequiresSeek sets whether this archiver requires seekable input
 func (a *archiver) WithRequiresSeek(requiresSeek bool) *archiver {
 	a.requiresSeek = requiresSeek
-	return a
-}
-
-// WithShouldCreateSubdirFile sets the function to check if subdirectory should be created (file-based)
-func (a *archiver) WithShouldCreateSubdirFile(fn func(string) (bool, error)) *archiver {
-	a.shouldCreateSubdirFile = fn
-	return a
-}
-
-// WithShouldCreateSubdirStream sets the function to check if subdirectory should be created (stream-based)
-func (a *archiver) WithShouldCreateSubdirStream(fn func(io.Reader) (bool, error)) *archiver {
-	a.shouldCreateSubdirStream = fn
 	return a
 }
