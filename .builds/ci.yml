@@ -26,26 +26,25 @@ tasks:
       # Only run on branch pushes, not tags
       if ! echo "$GIT_REF" | grep -q '^refs/heads/'; then
         echo "Skipping README update for non-branch builds"
-        complete-build
-      fi
-
-      BRANCH="${GIT_REF#refs/heads/}"
-      echo "Running on branch: $BRANCH"
-
-      cd unz
-      go generate ./...
-      if ! git diff --quiet README.md; then
-        echo "README.md has changed, committing update..."
-        mkdir -p ~/.ssh
-        ssh-keyscan git.sr.ht >> ~/.ssh/known_hosts 2>/dev/null
-        git config user.email "builds@sr.ht"
-        git config user.name "builds.sr.ht"
-        git add README.md
-        git commit -m "docs: update supported formats table"
-        git push git@git.sr.ht:~birkedal/unz "HEAD:$BRANCH"
-        echo "README.md updated successfully"
       else
-        echo "README.md is up to date"
+        BRANCH="${GIT_REF#refs/heads/}"
+        echo "Running on branch: $BRANCH"
+
+        cd unz
+        go generate ./...
+        if ! git diff --quiet README.md; then
+          echo "README.md has changed, committing update..."
+          mkdir -p ~/.ssh
+          ssh-keyscan git.sr.ht >> ~/.ssh/known_hosts 2>/dev/null
+          git config user.email "builds@sr.ht"
+          git config user.name "builds.sr.ht"
+          git add README.md
+          git commit -m "docs: update supported formats table"
+          git push git@git.sr.ht:~birkedal/unz "HEAD:$BRANCH"
+          echo "README.md updated successfully"
+        else
+          echo "README.md is up to date"
+        fi
       fi
 
   - release-build: |
