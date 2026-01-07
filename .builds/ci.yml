@@ -42,7 +42,7 @@ tasks:
         git config user.name "builds.sr.ht"
         git add README.md
         git commit -m "docs: update supported formats table"
-        git push origin "HEAD:$BRANCH"
+        git push git@git.sr.ht:~birkedal/unz "HEAD:$BRANCH"
         echo "README.md updated successfully"
       else
         echo "README.md is up to date"
