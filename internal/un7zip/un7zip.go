@@ -54,7 +54,10 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 			reporter.SetFile(f.Name)
 		}
 
-		targetPath := filepath.Join(targetDirectory, f.Name)
+		targetPath, err := formats.ValidatePath(targetDirectory, f.Name)
+		if err != nil {
+			return fmt.Errorf("unsafe path in archive %q: %w", f.Name, err)
+		}
 
 		// Handle directories
 		if f.FileInfo().IsDir() {

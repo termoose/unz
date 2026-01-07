@@ -28,7 +28,10 @@ func Extract(ctx context.Context, stream io.Reader) (io.Reader, error) {
 }
 
 func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
-	bzip2Reader, _ := Extract(ctx, stream)
+	bzip2Reader, err := Extract(ctx, stream)
+	if err != nil {
+		return err
+	}
 
 	outputFile, err := os.Create(targetFile)
 	if err != nil {

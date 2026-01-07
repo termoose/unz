@@ -177,7 +177,7 @@ func (m Model) renderIndeterminateProgress() string {
 	position := m.animationFrame % (width + blockWidth)
 
 	var b strings.Builder
-	for i := 0; i < width; i++ {
+	for i := range width {
 		// Check if this position is within the animated block
 		if i >= position-blockWidth && i < position {
 			// Gradient effect within the block

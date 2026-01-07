@@ -32,31 +32,10 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 
 	// Open the RAR archive to calculate total uncompressed size
 	if reporter != nil {
-		rarFile, err := os.Open(filename)
+		totalSize, err := calculateRarTotalSize(filename)
 		if err != nil {
-			return fmt.Errorf("could not open RAR file: %w", err)
+			return err
 		}
-		r, err := rardecode.NewReader(rarFile)
-		if err != nil {
-			rarFile.Close()
-			return fmt.Errorf("could not create RAR reader: %w", err)
-		}
-
-		var totalSize int64
-		for {
-			header, err := r.Next()
-			if err == io.EOF {
-				break
-			}
-			if err != nil {
-				rarFile.Close()
-				return fmt.Errorf("error reading RAR archive: %w", err)
-			}
-			if !header.UnKnownSize {
-				totalSize += header.UnPackedSize
-			}
-		}
-		rarFile.Close()
 		reporter.SetTotal(totalSize)
 	}
 
@@ -89,7 +68,10 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 			reporter.SetFile(header.Name)
 		}
 
-		targetPath := filepath.Join(targetDirectory, header.Name)
+		targetPath, err := formats.ValidatePath(targetDirectory, header.Name)
+		if err != nil {
+			return fmt.Errorf("unsafe path in archive %q: %w", header.Name, err)
+		}
 
 		// Handle directories
 		if header.IsDir {
@@ -127,6 +109,36 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 	}
 
 	return nil
+}
+
+// calculateRarTotalSize opens a RAR file and sums up the uncompressed sizes
+func calculateRarTotalSize(filename string) (int64, error) {
+	rarFile, err := os.Open(filename)
+	if err != nil {
+		return 0, fmt.Errorf("could not open RAR file: %w", err)
+	}
+	defer rarFile.Close()
+
+	r, err := rardecode.NewReader(rarFile)
+	if err != nil {
+		return 0, fmt.Errorf("could not create RAR reader: %w", err)
+	}
+
+	var totalSize int64
+	for {
+		header, err := r.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return 0, fmt.Errorf("error reading RAR archive: %w", err)
+		}
+		if !header.UnKnownSize {
+			totalSize += header.UnPackedSize
+		}
+	}
+
+	return totalSize, nil
 }
 
 // ExtractFromReader writes a RAR stream to a temporary file, then extracts it

@@ -149,7 +149,10 @@ func extractDirectory(img *iso9660.Image, dir *iso9660.File, targetPath string, 
 			continue
 		}
 
-		childPath := filepath.Join(targetPath, cleanName)
+		childPath, err := formats.ValidatePath(targetPath, cleanName)
+		if err != nil {
+			return fmt.Errorf("unsafe path in archive %q: %w", cleanName, err)
+		}
 
 		if reporter != nil {
 			reporter.SetFile(cleanName)

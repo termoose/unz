@@ -75,7 +75,10 @@ func ExtractFile(targetDirectory string, filename string, reporter progress.Repo
 		}
 
 		fileInfo := zipFile.FileInfo()
-		targetPath := filepath.Join(targetDirectory, zipFile.Name)
+		targetPath, err := formats.ValidatePath(targetDirectory, zipFile.Name)
+		if err != nil {
+			return fmt.Errorf("unsafe path in archive %q: %w", zipFile.Name, err)
+		}
 
 		if fileInfo.IsDir() {
 			if err := os.MkdirAll(targetPath, 0755); err != nil {

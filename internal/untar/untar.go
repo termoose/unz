@@ -64,7 +64,10 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 		}
 
 		fileInfo := tarHeader.FileInfo()
-		targetPath := filepath.Join(targetDirectory, tarHeader.Name)
+		targetPath, err := formats.ValidatePath(targetDirectory, tarHeader.Name)
+		if err != nil {
+			return fmt.Errorf("unsafe path in archive %q: %w", tarHeader.Name, err)
+		}
 
 		// Report current file being extracted (less frequently to reduce overhead)
 		if reporter != nil {

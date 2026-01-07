@@ -43,10 +43,10 @@ func (s *S3ProviderFactory) Create(ctx context.Context, input string) (SourcePro
 	key := strings.TrimPrefix(u.Path, "/")
 
 	if bucket == "" {
-		return nil, fmt.Errorf("S3 URI must specify a bucket: %s", input)
+		return nil, fmt.Errorf("s3 URI must specify a bucket: %s", input)
 	}
 	if key == "" {
-		return nil, fmt.Errorf("S3 URI must specify a key: %s", input)
+		return nil, fmt.Errorf("s3 URI must specify a key: %s", input)
 	}
 
 	// Load AWS config with a default region

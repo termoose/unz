@@ -46,7 +46,10 @@ func extractWithGo(stream io.Reader) (io.Reader, error) {
 }
 
 func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) error {
-	zxReader, err := Extract(ctx, stream)
+	xzReader, err := Extract(ctx, stream)
+	if err != nil {
+		return err
+	}
 
 	outputFile, err := os.Create(targetFile)
 	if err != nil {
@@ -54,9 +57,9 @@ func ExtractToFile(ctx context.Context, targetFile string, stream io.Reader) err
 	}
 	defer outputFile.Close()
 
-	_, err = io.Copy(outputFile, zxReader)
+	_, err = io.Copy(outputFile, xzReader)
 	if err != nil {
-		return fmt.Errorf("failed to decompress zx: %w", err)
+		return fmt.Errorf("failed to decompress xz: %w", err)
 	}
 
 	return nil

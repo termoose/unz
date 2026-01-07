@@ -148,7 +148,7 @@ func runWithProgress(ctx context.Context, filename, output string) error {
 
 	// Run the TUI (blocks until Done() is called)
 	if _, err := program.Run(); err != nil {
-		return fmt.Errorf("TUI error: %w", err)
+		return fmt.Errorf("tui error: %w", err)
 	}
 
 	// Check for unpacking errors

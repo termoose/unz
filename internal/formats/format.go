@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"path/filepath"
+	"strings"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
@@ -12,7 +14,43 @@ import (
 // Common errors
 var (
 	ErrNotImplemented = errors.New("operation not implemented for this format")
+	ErrPathTraversal  = errors.New("archive contains path traversal")
 )
+
+// ValidatePath checks if a file path from an archive is safe to extract.
+// It returns an error if the path attempts directory traversal.
+func ValidatePath(targetDirectory, filePath string) (string, error) {
+	// Clean the path to resolve any . or .. components
+	cleanPath := filepath.Clean(filePath)
+
+	// Check for absolute paths
+	if filepath.IsAbs(cleanPath) {
+		return "", ErrPathTraversal
+	}
+
+	// Check for path traversal attempts
+	if strings.HasPrefix(cleanPath, "..") || strings.Contains(cleanPath, string(filepath.Separator)+"..") {
+		return "", ErrPathTraversal
+	}
+
+	// Join with target directory and verify the result is still within target
+	fullPath := filepath.Join(targetDirectory, cleanPath)
+	absTarget, err := filepath.Abs(targetDirectory)
+	if err != nil {
+		return "", err
+	}
+	absPath, err := filepath.Abs(fullPath)
+	if err != nil {
+		return "", err
+	}
+
+	// Ensure the final path is within the target directory
+	if !strings.HasPrefix(absPath, absTarget+string(filepath.Separator)) && absPath != absTarget {
+		return "", ErrPathTraversal
+	}
+
+	return fullPath, nil
+}
 
 // CanProcessMagic checks if magic bytes match any of the given magic numbers.
 // Please use this standard implementation in your CanProcess method if you just rely on magic numbers

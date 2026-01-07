@@ -6,9 +6,19 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"time"
 
 	"git.sr.ht/~birkedal/unz/internal/progress"
 )
+
+// httpClient is a shared HTTP client with sensible timeouts.
+// Note: We don't set a total Timeout since downloads can be large and slow.
+// The context passed to Create() handles cancellation.
+var httpClient = &http.Client{
+	Transport: &http.Transport{
+		ResponseHeaderTimeout: 30 * time.Second,
+	},
+}
 
 type httpProvider struct {
 	url      string
@@ -32,14 +42,14 @@ func (h *HTTPProviderFactory) Create(ctx context.Context, input string) (SourceP
 		return nil, fmt.Errorf("could not create request for %s: %w", input, err)
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("could not fetch URL %s: %w", input, err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
 		resp.Body.Close()
-		return nil, fmt.Errorf("HTTP request failed with status: %s", resp.Status)
+		return nil, fmt.Errorf("http request failed with status: %s", resp.Status)
 	}
 
 	return &httpProvider{
