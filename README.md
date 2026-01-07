@@ -30,5 +30,17 @@ unz https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.0.1.tar.gz
 unz s3://mylovelycoworker/files4friends/company_secrets.tar.bz2
 ```
 
+## Supported Formats
+
+### Archive Formats
+<!-- BEGIN ARCHIVERS -->
+| Format | Extensions |
+<!-- END ARCHIVERS -->
+
+### Compression Formats
+<!-- BEGIN DECOMPRESSORS -->
+| Format | Extensions |
+<!-- END DECOMPRESSORS -->
+
 ## Contribute
 Yes, please. Check out [CONTRIBUTE.md](CONTRIBUTE.md).

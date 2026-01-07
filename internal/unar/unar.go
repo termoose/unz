@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewArchiver("ar").
-			WithExtensions(".ar", ".a", ".lib").
+			WithExtensions(".ar", ".a").
 			WithMagicNumber([]byte("!<arch>\n"), 0).
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).
