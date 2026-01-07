@@ -23,6 +23,15 @@ tasks:
       go test -v ./...
 
   - update-readme: |
+      # Only run on branch pushes, not tags
+      if ! echo "$GIT_REF" | grep -q '^refs/heads/'; then
+        echo "Skipping README update for non-branch builds"
+        complete-build
+      fi
+
+      BRANCH="${GIT_REF#refs/heads/}"
+      echo "Running on branch: $BRANCH"
+
       cd unz
       go generate ./...
       if ! git diff --quiet README.md; then
@@ -33,7 +42,7 @@ tasks:
         git config user.name "builds.sr.ht"
         git add README.md
         git commit -m "docs: update supported formats table"
-        git push
+        git push origin "HEAD:$BRANCH"
         echo "README.md updated successfully"
       else
         echo "README.md is up to date"
