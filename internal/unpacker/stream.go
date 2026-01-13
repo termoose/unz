@@ -21,6 +21,7 @@ import (
 	_ "git.sr.ht/~birkedal/unz/internal/uniso"
 	_ "git.sr.ht/~birkedal/unz/internal/unlz4"
 	_ "git.sr.ht/~birkedal/unz/internal/unrar"
+	_ "git.sr.ht/~birkedal/unz/internal/unsit"
 	_ "git.sr.ht/~birkedal/unz/internal/untar"
 	_ "git.sr.ht/~birkedal/unz/internal/unxz"
 	_ "git.sr.ht/~birkedal/unz/internal/unzip"
