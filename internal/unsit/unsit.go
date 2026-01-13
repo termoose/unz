@@ -512,6 +512,12 @@ func decompress(data []byte, method uint8, uncompLen int, format archiveFormat) 
 	case 13:
 		// LZ77 + Huffman
 		return decompressMethod13(data, uncompLen)
+	case 14:
+		// Deflate
+		return decompressMethod14(data, uncompLen)
+	case 15:
+		// Arsenic (BWT + MTF + RLE + Arithmetic)
+		return decompressMethod15(data, uncompLen)
 	default:
 		return nil, fmt.Errorf("unsupported compression method: %d", method)
 	}
