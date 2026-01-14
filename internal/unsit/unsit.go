@@ -506,6 +506,15 @@ func decompress(data []byte, method uint8, uncompLen int, format archiveFormat) 
 	case 0:
 		// Store (no compression)
 		return data, nil
+	case 1:
+		// RLE (Run-Length Encoding)
+		return decompressMethod1(data, uncompLen)
+	case 2:
+		// LZC (14-bit LZW, like Unix compress)
+		return decompressMethod2(data, uncompLen)
+	case 3:
+		// Classic Huffman
+		return decompressMethod3(data, uncompLen)
 	case 13:
 		// LZ77 + Huffman
 		return decompressMethod13(data, uncompLen)
