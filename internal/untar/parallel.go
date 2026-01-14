@@ -12,6 +12,7 @@ type writeJob struct {
 	data []byte
 	mode os.FileMode
 	size int64
+	pool *sync.Pool // Pool to return buffer to after write
 }
 
 // ParallelWriter manages a pool of workers for concurrent file writing.
@@ -20,7 +21,7 @@ type ParallelWriter struct {
 	wg        sync.WaitGroup
 	errOnce   sync.Once
 	err       error
-	bufPool   *BufferPool
+	dataPool  *sync.Pool // Pool for data buffers
 	closeOnce sync.Once
 }
 
@@ -32,8 +33,14 @@ func NewParallelWriter(numWorkers int, bufPool *BufferPool) *ParallelWriter {
 	}
 
 	pw := &ParallelWriter{
-		jobs:    make(chan writeJob, numWorkers*2), // Buffer to reduce blocking
-		bufPool: bufPool,
+		jobs: make(chan writeJob, numWorkers*2), // Buffer to reduce blocking
+		dataPool: &sync.Pool{
+			New: func() any {
+				// Start with 64KB buffers, they'll grow as needed
+				buf := make([]byte, 64*1024)
+				return &buf
+			},
+		},
 	}
 
 	// Start worker goroutines
@@ -51,11 +58,21 @@ func (pw *ParallelWriter) worker() {
 
 	for job := range pw.jobs {
 		if pw.err != nil {
-			// Already have an error, skip remaining jobs
+			// Already have an error, but still return buffer to pool
+			if job.pool != nil {
+				job.pool.Put(&job.data)
+			}
 			continue
 		}
 
-		if err := pw.writeFile(job); err != nil {
+		err := pw.writeFile(job)
+
+		// Return buffer to pool after write
+		if job.pool != nil {
+			job.pool.Put(&job.data)
+		}
+
+		if err != nil {
 			pw.errOnce.Do(func() {
 				pw.err = err
 			})
@@ -91,15 +108,24 @@ func (pw *ParallelWriter) Submit(path string, data []byte, mode os.FileMode, siz
 		return false
 	}
 
-	// Make a copy of data since the caller may reuse the buffer
-	dataCopy := make([]byte, len(data))
-	copy(dataCopy, data)
+	// Get a buffer from the pool and copy data into it
+	bufPtr := pw.dataPool.Get().(*[]byte)
+	buf := *bufPtr
+
+	// Grow buffer if needed
+	if cap(buf) < len(data) {
+		buf = make([]byte, len(data))
+	} else {
+		buf = buf[:len(data)]
+	}
+	copy(buf, data)
 
 	pw.jobs <- writeJob{
 		path: path,
-		data: dataCopy,
+		data: buf,
 		mode: mode,
 		size: size,
+		pool: pw.dataPool,
 	}
 
 	return true

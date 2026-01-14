@@ -150,7 +150,7 @@ func ExtractFromReader(targetDirectory string, stream io.Reader, reporter progre
 				// Get buffer from pool
 				buf := bufferPool.Get()
 
-				// Use io.CopyBuffer with our pooled buffer for optimal performance
+				// Use io.CopyBuffer with pooled buffer for efficient streaming
 				_, err = io.CopyBuffer(outputFile, tarReader, buf)
 
 				// Return buffer to pool
