@@ -91,7 +91,7 @@ func decompressMethod13(data []byte, uncompLen int) ([]byte, error) {
 				break
 			}
 
-			for i := 0; i < length; i++ {
+			for range length {
 				if len(output) >= uncompLen {
 					break
 				}
@@ -158,7 +158,7 @@ func newHuffmanDecoderFromLengths(lengths []int32, numSymbols int) *huffmanDecod
 	code := uint32(0)
 
 	for length := int32(1); length <= 32; length++ {
-		for i := 0; i < numSymbols && i < len(lengths); i++ {
+		for i := range min(numSymbols, len(lengths)) {
 			if lengths[i] == length {
 				node := 0
 				for bitPos := length - 1; bitPos >= 0; bitPos-- {
@@ -184,7 +184,7 @@ func newHuffmanDecoderFromExplicit(codes []uint32, lengths []int32, numSymbols i
 	tree := make([][2]int32, 1)
 	tree[0] = [2]int32{-1, -1}
 
-	for i := 0; i < numSymbols; i++ {
+	for i := range numSymbols {
 		length := lengths[i]
 		if length <= 0 {
 			continue

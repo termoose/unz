@@ -98,7 +98,7 @@ func (r *arithBitReader) readBitBE() bool {
 func newArithmeticDecoder(data []byte) *arithmeticDecoder {
 	reader := newArithBitReader(data)
 	var code uint32
-	for i := 0; i < arithBits; i++ {
+	for range arithBits {
 		code = (code << 1)
 		if reader.readBitBE() {
 			code |= 1
@@ -149,7 +149,7 @@ func (d *arithmeticDecoder) nextSymbol(model *arithmeticModel) uint16 {
 
 func (d *arithmeticDecoder) readBitString(model *arithmeticModel, n uint32) uint32 {
 	var res uint32
-	for i := uint32(0); i < n; i++ {
+	for i := range n {
 		if d.nextSymbol(model) != 0 {
 			res |= 1 << i
 		}
@@ -223,7 +223,7 @@ func (a *arsenicDecoder) decompress(uncompLen int) ([]byte, error) {
 					currentSel = int(a.decoder.nextSymbol(selectorModel))
 				}
 				sym := mtf[0]
-				for i := 0; i < zeroCount; i++ {
+				for range zeroCount {
 					block = append(block, sym)
 				}
 				if currentSel == 10 {
@@ -276,7 +276,7 @@ func (a *arsenicDecoder) decompress(uncompLen int) ([]byte, error) {
 		// Compute prefix sums
 		sum := 0
 		startPos := make([]int, 256)
-		for i := 0; i < 256; i++ {
+		for i := range 256 {
 			startPos[i] = sum
 			sum += counts[i]
 		}
