@@ -64,9 +64,9 @@ func (m *arithmeticModel) update(symIdx int) {
 }
 
 type arithmeticDecoder struct {
-	reader    *arithBitReader
-	rangeVal  uint32
-	code      uint32
+	reader   *arithBitReader
+	rangeVal uint32
+	code     uint32
 }
 
 type arithBitReader struct {
