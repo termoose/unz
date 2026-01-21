@@ -6,8 +6,8 @@ A no-fuzz unpacking tool with sane defaults. Supports multiple formats
 and protocols without having to memorize every `tar` flag or install any
 extra command line tools like `unrar`.
 
-Always created a folder with the name of the archive to avoid flooding your
-flooding your `$PWD` with the contents of the archive. Puh!
+Always creates a folder with the name of the archive to avoid flooding your
+flooding your `$PWD` with the contents of the archive.
 
 ## Install
 ```bash
