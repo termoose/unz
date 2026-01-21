@@ -35,3 +35,4 @@ func TestExtract(t *testing.T) {
 		t.Errorf("it should not be a directory")
 	}
 }
+
