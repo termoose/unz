@@ -15,6 +15,7 @@ import (
 	// Import all format packages to trigger their init() self-registration
 	_ "git.sr.ht/~birkedal/unz/internal/un7zip"
 	_ "git.sr.ht/~birkedal/unz/internal/unar"
+	_ "git.sr.ht/~birkedal/unz/internal/unbbf"
 	_ "git.sr.ht/~birkedal/unz/internal/unbzip2"
 	_ "git.sr.ht/~birkedal/unz/internal/uncompress"
 	_ "git.sr.ht/~birkedal/unz/internal/ungzip"
