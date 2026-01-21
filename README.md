@@ -38,8 +38,10 @@ unz s3://mylovelycoworker/files4friends/company_secrets.tar.bz2
 |--------|------------|
 | 7z | .7z, .cb7 |
 | ar | .ar, .a |
+| bbf | .bbf |
 | iso | .iso |
 | rar | .rar, .cbr |
+| sit | .sit |
 | tar | .tar, .cbt |
 | zip | .zip, .cbz, .jar, .war, .ear, .apk, .ipa, .epub, .docx, .xlsx, .pptx, .odt, .ods, .odp, .nupkg, .kmz |
 <!-- END ARCHIVERS -->
