@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewArchiver("tar").
-			WithExtensions(".tar").
+			WithExtensions(".tar", ".cbt").
 			WithMagicNumber([]byte("ustar"), 257).
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).

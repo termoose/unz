@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 
 	"git.sr.ht/~birkedal/unz/internal/formats"
@@ -24,8 +23,7 @@ func main() {
 	// Define flags
 	noProgress := flag.Bool("no-progress", false, "Disable progress bar display")
 	showVersion := flag.Bool("version", false, "Show version information")
-	showArchivers := flag.Bool("archivers", false, "List all registered archive formats")
-	showDecompressors := flag.Bool("uncompressors", false, "List all registered decompression formats")
+	showFormats := flag.Bool("formats", false, "List all supported formats")
 
 	// Custom usage message
 	flag.Usage = func() {
@@ -54,15 +52,9 @@ func main() {
 		os.Exit(0)
 	}
 
-	// Handle archivers flag
-	if *showArchivers {
-		printArchivers()
-		os.Exit(0)
-	}
-
-	// Handle uncompressors flag
-	if *showDecompressors {
-		printDecompressors()
+	// Handle formats flag
+	if *showFormats {
+		printFormats()
 		os.Exit(0)
 	}
 
@@ -102,33 +94,52 @@ func main() {
 	}
 }
 
-func printArchivers() {
+func printFormats() {
 	registry := formats.GetDefaultRegistry()
-	archivers := registry.Archivers()
 
-	fmt.Println("Registered Archive Formats:")
+	fmt.Println("Archive Formats:")
+	for _, a := range registry.Archivers() {
+		printFormatLine(a.Name(), a.Extensions(), a.RequiresSeek())
+	}
+
 	fmt.Println()
-
-	for _, a := range archivers {
-		exts := strings.Join(a.Extensions(), ", ")
-		seekInfo := ""
-		if a.RequiresSeek() {
-			seekInfo = " (requires seeking)"
-		}
-		fmt.Printf("  %-12s  extensions: %-20s%s\n", a.Name(), exts, seekInfo)
+	fmt.Println("Compression Formats:")
+	for _, d := range registry.Decompressors() {
+		printFormatLine(d.Name(), d.Extensions(), false)
 	}
 }
 
-func printDecompressors() {
-	registry := formats.GetDefaultRegistry()
-	decompressors := registry.Decompressors()
+func printFormatLine(name string, extensions []string, requiresSeek bool) {
+	const maxWidth = 80
+	const indent = "                  " // 18 chars to align with "extensions: "
 
-	fmt.Println("Registered Decompression Formats:")
-	fmt.Println()
+	prefix := fmt.Sprintf("  %-12s  ", name)
+	line := prefix + "extensions: "
 
-	for _, d := range decompressors {
-		exts := strings.Join(d.Extensions(), ", ")
-		fmt.Printf("  %-12s  extensions: %s\n", d.Name(), exts)
+	for i, ext := range extensions {
+		addition := ext
+		if i < len(extensions)-1 {
+			addition += ", "
+		}
+
+		if len(line)+len(addition) > maxWidth && len(line) > len(prefix) {
+			fmt.Println(line)
+			line = indent + addition
+		} else {
+			line += addition
+		}
+	}
+
+	if requiresSeek {
+		suffix := "(requires seeking)"
+		if len(line)+1+len(suffix) > maxWidth {
+			fmt.Println(line)
+			fmt.Println(indent + suffix)
+		} else {
+			fmt.Println(line + " " + suffix)
+		}
+	} else {
+		fmt.Println(line)
 	}
 }
 

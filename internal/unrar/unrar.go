@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewArchiver("rar").
-			WithExtensions(".rar").
+			WithExtensions(".rar", ".cbr").
 			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00). // RAR 5.0+
 			WithMagicBytes(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00).       // RAR 1.5-4.x
 			WithExtractFile(ExtractFile).

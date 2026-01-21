@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewArchiver("7z").
-			WithExtensions(".7z").
+			WithExtensions(".7z", ".cb7").
 			WithMagicBytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C).
 			WithExtractFile(ExtractFile).
 			WithExtractStream(ExtractFromReader).

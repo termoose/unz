@@ -14,7 +14,7 @@ import (
 func init() {
 	formats.RegisterFormat(
 		formats.NewArchiver("zip").
-			WithExtensions(".zip").
+			WithExtensions(".zip", ".cbz", ".jar", ".war", ".ear", ".apk", ".ipa", ".epub", ".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".nupkg", ".kmz").
 			WithMagicBytes(0x50, 0x4B, 0x03, 0x04). // PK\x03\x04
 			WithMagicBytes(0x50, 0x4B, 0x05, 0x06). // Empty ZIP
 			WithExtractFile(ExtractFile).
